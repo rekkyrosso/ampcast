@@ -124,7 +124,7 @@ export function getNoScrobbleReason<T extends MediaItem>(
     if (
         item.linearType &&
         item.linearType !== LinearType.MusicTrack &&
-        item.linearType !== LinearType.Show
+        item.linearType !== LinearType.Unknown
     ) {
         return NoScrobbleReason.InvalidType;
     }
@@ -166,7 +166,7 @@ export function getNoScrobbleReason<T extends MediaItem>(
     if (!title || !artist) {
         return NoScrobbleReason.NotEnoughMetadata;
     }
-    if (item.linearType === LinearType.Show) {
+    if (item.linearType === LinearType.Unknown) {
         return NoScrobbleReason.MetadataNotVerified;
     }
     if (item.scrobbleOverride === 'no-scrobble') {

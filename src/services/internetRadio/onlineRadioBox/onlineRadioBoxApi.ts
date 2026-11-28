@@ -16,13 +16,13 @@ const scraperHost = 'https://scraper2.onlineradiobox.com';
 export const onlineRadioBoxIds: Record<string, string> = {};
 
 export async function fetchNowPlaying(
-    station: PlaylistItem,
-    prevTrack: PlaylistItem | null = null
-): Promise<PlaylistItem | null> {
+    station: MediaItem,
+    prevTrack: PlaylistItem | undefined
+): Promise<PlaylistItem | undefined> {
     try {
         const orbId = await getOrbId(station);
         if (!orbId) {
-            return null;
+            return;
         }
         const response = await fetch(`${scraperHost}/${orbId}?l=0&t=${Date.now()}`);
         if (!response.ok) {
@@ -31,36 +31,41 @@ export async function fetchNowPlaying(
                 onlineRadioBoxIds[station.src] = '';
             }
             logger.error(response);
-            return null;
+            return;
         }
         const nowPlaying: OnlineRadioBox.NowPlaying = await response.json();
         const nowPlayingTimeStamp = nowPlaying.updated * 1000;
         if (nowPlayingTimeStamp === 0) {
-            // Never updated. Don't try again this session.
-            onlineRadioBoxIds[station.src] = '';
+            return;
+        }
+        if (nowPlaying.trackId && Date.now() - nowPlayingTimeStamp > 600_000) {
+            // Too old.
+            return;
         }
         let item = parseNowPlaying(station, nowPlaying);
         if (item?.src === prevTrack?.src) {
             return prevTrack;
         }
         if (item) {
-            item = await addMetadataToRadioTrack(item);
-            if (!item.thumbnails) {
+            if (item.artists?.[0] === station.title) {
+                (item as any).linearType = LinearType.Show;
+                (item as any).artists = undefined;
                 (item as any).thumbnails = station.thumbnails;
+            } else {
+                item = await addMetadataToRadioTrack(item, station);
+                if (nowPlaying.trackId) {
+                    // Probably music.
+                    (item as any).linearType = LinearType.MusicTrack;
+                }
             }
-        }
-        if (Date.now() - nowPlayingTimeStamp > 600_000) {
-            // More that ten minutes old.
-            return item?.linearType === LinearType.MusicTrack ? null : item;
         }
         return item;
     } catch (err) {
         logger.error(err);
-        return null;
     }
 }
 
-async function getOrbId(station: PlaylistItem): Promise<string> {
+async function getOrbId(station: MediaItem): Promise<string> {
     if (onlineRadioBoxIds[station.src] === undefined) {
         let orbId = '';
         const orbUrl = station?.onlineradiobox?.url;
@@ -109,9 +114,9 @@ async function getOrbId(station: PlaylistItem): Promise<string> {
 }
 
 function parseNowPlaying(
-    station: PlaylistItem,
+    station: MediaItem,
     nowPlaying: OnlineRadioBox.NowPlaying
-): PlaylistItem | null {
+): PlaylistItem | undefined {
     const {iName, iArtist, iImg, title = ''} = nowPlaying;
     let artist = iArtist;
     let song = iName;
@@ -132,20 +137,19 @@ function parseNowPlaying(
               artists: artist ? [artist] : undefined,
               thumbnails: createThumbnails(iImg),
           })
-        : null;
+        : undefined;
 }
 
 function createMediaItem(
-    station: PlaylistItem,
+    station: MediaItem,
     item: Pick<MediaItem, 'title' | 'artists' | 'thumbnails'>
 ): PlaylistItem {
     const {title, artists: [artist = ''] = []} = item;
     return {
         ...item,
         id: nanoid(),
-        src: `internet-radio:track:${station.id}-${artist}-${title}`,
+        src: `internet-radio:track:${artist}-${title}`,
         itemType: ItemType.Media,
-        linearType: LinearType.Show,
         mediaType: MediaType.Audio,
         stationName: station.title,
         stationSrc: station.src,

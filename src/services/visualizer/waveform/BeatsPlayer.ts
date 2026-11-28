@@ -1,10 +1,7 @@
-import {distinctUntilChanged, map} from 'rxjs';
 import AudioManager from 'types/AudioManager';
-import LinearType from 'types/LinearType';
 import {WaveformVisualizer} from 'types/Visualizer';
 import {isFullscreenMedia, isMiniPlayer} from 'utils';
 import theme from 'services/theme';
-import {observeCurrentItem} from 'services/mediaPlayback/playback';
 import WaveformPlayer from './WaveformPlayer';
 
 export default class BeatsPlayer extends WaveformPlayer {
@@ -79,17 +76,6 @@ export default class BeatsPlayer extends WaveformPlayer {
 
     constructor(audio: AudioManager) {
         super(audio, 'visualizer-beats');
-
-        observeCurrentItem()
-            .pipe(
-                map((item) =>
-                    !item?.linearType || item.linearType === LinearType.MusicTrack
-                        ? 'beats'
-                        : 'wave'
-                ),
-                distinctUntilChanged()
-            )
-            .subscribe((style) => (this.style = style));
     }
 
     get beatsColor(): string {
@@ -119,7 +105,7 @@ export default class BeatsPlayer extends WaveformPlayer {
 
     canPlay(): boolean {
         // This is a widget not a proper player.
-       return false;
+        return false;
     }
 
     load(): void {

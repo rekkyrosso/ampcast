@@ -66,6 +66,8 @@ export default function MediaDetails<T extends MediaObject>({item}: MediaInfoPro
                         return 'Show';
                     case LinearType.Station:
                         return 'Station';
+                    case LinearType.Unknown:
+                        return 'Unknown';
                     default:
                         return 'unknown';
                 }

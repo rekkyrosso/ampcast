@@ -1,6 +1,5 @@
 import {Primitive} from 'type-fest';
 import {Logger, getRandomValue, uniq, uniqBy} from 'utils';
-import {titleCompare} from 'services/metadata';
 
 const logger = new Logger('radioBrowserInfoApi');
 
@@ -8,14 +7,6 @@ let countries: RadioBrowserInfo.Country[];
 async function getCountries(): Promise<readonly RadioBrowserInfo.Country[]> {
     if (!countries) {
         countries = await get('/countries', {hidebroken: true});
-        countries.sort((a, b) => titleCompare(a.name, b.name));
-        countries = [
-            {
-                iso_3166_1: '',
-                name: '(any)',
-                stationcount: 0,
-            },
-        ].concat(countries);
     }
     return countries;
 }

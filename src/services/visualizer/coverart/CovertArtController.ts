@@ -30,6 +30,15 @@ export default class CovertArtController extends AbstractVisualizerPlayer<CoverA
         this.player1.autoplay = autoplay;
     }
 
+    get beatsStyle(): 'beats' | 'wave' {
+        return this.player0.beatsStyle;
+    }
+
+    set beatsStyle(style: 'beats' | 'wave') {
+        this.player0.beatsStyle = style;
+        this.player1.beatsStyle = style;
+    }
+
     get currentIndex(): 0 | 1 {
         return this.#currentIndex;
     }

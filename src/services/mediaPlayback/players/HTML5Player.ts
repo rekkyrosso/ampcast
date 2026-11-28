@@ -15,13 +15,12 @@ import {
     take,
     tap,
 } from 'rxjs';
-import LinearType from 'types/LinearType';
 import MediaItem from 'types/MediaItem';
 import MediaType from 'types/MediaType';
 import MediaService from 'types/MediaService';
 import PlaylistItem from 'types/PlaylistItem';
 import Player from 'types/Player';
-import {Logger, canProxy, getProxyUrl} from 'utils';
+import {Logger, canProxy, getProxyUrl, isInternetRadioStation} from 'utils';
 import {MAX_DURATION} from 'services/constants';
 import observeInternetRadioTrack from 'services/internetRadio/observeInternetRadioTrack';
 import {getServiceFromSrc, waitForLogin} from 'services/mediaServices';
@@ -35,6 +34,7 @@ export default class HTML5Player implements Player<MediaItem> {
     protected readonly duration$ = new BehaviorSubject(0);
     protected readonly currentTime$ = new Subject<number>();
     protected readonly error$ = new Subject<unknown>();
+    protected readonly nowPlaying$ = new Subject<PlaylistItem | undefined>();
     protected hasWaited = false;
     protected loadedSrc = '';
     protected stopped = false;
@@ -132,6 +132,15 @@ export default class HTML5Player implements Player<MediaItem> {
             )
             .subscribe(this.logger);
 
+        // Now playing.
+        this.observePaused()
+            .pipe(
+                filter((paused) => !paused),
+                take(1),
+                tap(() => this.watchNowPlaying())
+            )
+            .subscribe(this.logger);
+
         // Log errors.
         this.error$.subscribe(this.logger.error);
     }
@@ -221,19 +230,10 @@ export default class HTML5Player implements Player<MediaItem> {
     }
 
     observeNowPlaying(station: PlaylistItem): Observable<PlaylistItem> {
-        return station.linearType === LinearType.Station && /^https?:/.test(station.src)
-            ? this.observePaused().pipe(
-                  switchMap((paused) =>
-                      paused
-                          ? of(station)
-                          : observeInternetRadioTrack(station).pipe(
-                                map((track) =>
-                                    track && track.stationSrc === station.src ? track : station
-                                )
-                            )
-                  )
-              )
-            : of(station);
+        return this.nowPlaying$.pipe(
+            filter(() => this.src === station.src),
+            map((nowPlaying) => nowPlaying || station)
+        );
     }
 
     observePlaying(): Observable<void> {
@@ -343,7 +343,7 @@ export default class HTML5Player implements Player<MediaItem> {
         } else if (item.blob) {
             return URL.createObjectURL(item.blob);
         } else if (/^https?:/.test(item.src) && item.proxy && canProxy()) {
-            return getProxyUrl(item.src);
+            return getProxyUrl('stream', item.src);
         }
         const service = getServiceFromSrc(item);
         // This should throw if you're not logged in.
@@ -432,5 +432,21 @@ export default class HTML5Player implements Player<MediaItem> {
             await waitForLogin(serviceId, 3000);
             this.hasWaited = true;
         }
+    }
+
+    protected watchNowPlaying(): void {
+        this.observeItem()
+            .pipe(
+                switchMap((item) =>
+                    item && isInternetRadioStation(item)
+                        ? this.observePaused().pipe(
+                              switchMap((paused) =>
+                                  paused ? of(undefined) : observeInternetRadioTrack(item)
+                              )
+                          )
+                        : of(undefined)
+                )
+            )
+            .subscribe(this.nowPlaying$);
     }
 }

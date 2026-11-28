@@ -2,8 +2,8 @@ import md5 from 'md5';
 import {nanoid} from 'nanoid';
 import ItemType from 'types/ItemType';
 import Listen from 'types/Listen';
+import MediaAlbum from 'types/MediaAlbum';
 import MediaItem from 'types/MediaItem';
-import MediaObject from 'types/MediaObject';
 import MediaType from 'types/MediaType';
 import Thumbnail from 'types/Thumbnail';
 import {canScrobbleTrack, getScrobbledAt, getScrobbleAs} from 'services/scrobbleSettings';
@@ -150,15 +150,10 @@ export class LastFmApi {
     }
 
     async getThumbnails(
-        item: MediaObject,
+        item: MediaAlbum | MediaItem,
         signal?: AbortSignal
     ): Promise<readonly Thumbnail[] | undefined> {
-        const api_key = this.apiKey;
-        if (
-            !api_key ||
-            !item ||
-            (item.itemType !== ItemType.Album && item.itemType !== ItemType.Media)
-        ) {
+        if (!this.apiKey) {
             return;
         }
         let thumbnails: readonly Thumbnail[] | undefined;

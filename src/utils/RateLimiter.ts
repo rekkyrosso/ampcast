@@ -2,7 +2,7 @@ import {Subject, filter, firstValueFrom, mergeMap} from 'rxjs';
 import {partition} from './array';
 import {anySignal} from './fetch';
 
-interface RequestWithTimeout extends Request {
+export interface RequestWithTimeout extends Request {
     timeout?: number;
 }
 

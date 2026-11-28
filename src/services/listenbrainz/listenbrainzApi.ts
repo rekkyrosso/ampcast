@@ -5,6 +5,7 @@ import Listen from 'types/Listen';
 import MediaItem from 'types/MediaItem';
 import MediaObject from 'types/MediaObject';
 import MediaPlaylist from 'types/MediaPlaylist';
+import MediaType from 'types/MediaType';
 import {Logger, chunk, getMediaObjectId, partition} from 'utils';
 import {dispatchMetadataChanges} from 'services/metadata';
 import {canScrobbleTrack, getScrobbledAt, getScrobbleAs} from 'services/scrobbleSettings';
@@ -34,6 +35,40 @@ export class ListenBrainzApi {
     }
 
     private addMetadataLastCall = {key: '', result: [] as ListenBrainz.LookupMetadata[]};
+
+    async search(artist: string, title: string): Promise<readonly MediaItem[]> {
+        if (artist && title && this.token) {
+            const metadata = await this.post<ListenBrainz.LookupMetadata[]>('metadata/lookup/', {
+                recordings: [
+                    {
+                        recording_name: title,
+                        artist_name: artist,
+                    },
+                    {
+                        recording_name: artist,
+                        artist_name: title,
+                    },
+                ],
+            });
+
+            return metadata
+                .filter((item) => !!item.recording_mbid)
+                .map((item) => ({
+                    itemType: ItemType.Media,
+                    mediaType: MediaType.Audio,
+                    src: `listenbrainz:track:${item.recording_mbid}`,
+                    title: item.recording_name,
+                    artists: item.artist_credit_name ? [item.artist_credit_name] : undefined,
+                    album: item.release_name ?? undefined,
+                    recording_mbid: item.recording_mbid,
+                    release_mbid: item.release_mbid ?? undefined,
+                    artist_mbids: item.artist_mbids ?? undefined,
+                    duration: 0,
+                    playedAt: 0,
+                }));
+        }
+        return [];
+    }
 
     async addMetadata<T extends MediaItem>(item: T): Promise<T>;
     async addMetadata<T extends MediaItem>(items: readonly T[]): Promise<readonly T[]>;
@@ -107,7 +142,7 @@ export class ListenBrainzApi {
             values.forEach((values, index) => {
                 const lookupItem = lookupItems[index];
                 let linearType = lookupItem.linearType;
-                if (values.recording_mbid && linearType && linearType !== LinearType.Station) {
+                if (values.recording_mbid && linearType === LinearType.Unknown) {
                     linearType = LinearType.MusicTrack;
                 }
                 (values as any).linearType = linearType;

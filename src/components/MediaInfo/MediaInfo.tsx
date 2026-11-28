@@ -169,12 +169,12 @@ function Title<T extends MediaObject>({title}: Pick<T, 'title'>) {
 
 function Description<T extends MediaPlaylist>({description}: Pick<T, 'description'>) {
     if (description) {
-        let providerId = '';
+        let provider = '';
         description = description.replace(/\n\ncredit:(\w+)$/, (_, credit) => {
-            providerId = credit;
+            const service = getService(credit);
+            provider = service?.name || credit;
             return '';
         });
-        const provider = getService(providerId);
         return (
             <TextBox className="description">
                 {description.split(/\n\n+/).map((text, index) => (
@@ -191,7 +191,7 @@ function Description<T extends MediaPlaylist>({description}: Pick<T, 'descriptio
                             )}
                     </p>
                 ))}
-                {provider ? <p className="credit">{`provided by ${provider.name}`}</p> : null}
+                {provider ? <p className="credit">{`provided by ${provider}`}</p> : null}
             </TextBox>
         );
     } else {

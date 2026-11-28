@@ -1,72 +1,83 @@
 import getYouTubeID from 'get-youtube-id';
 import unidecode from 'unidecode';
 import ItemType from 'types/ItemType';
-import LinearType from 'types/LinearType';
 import MediaAlbum from 'types/MediaAlbum';
 import MediaItem from 'types/MediaItem';
 import MediaObject from 'types/MediaObject';
 import Thumbnail from 'types/Thumbnail';
+import {Logger} from 'utils';
 import lastfmApi from 'services/lastfm/lastfmApi';
 import {findListenByPlayedAt, getListens} from 'services/localdb/listens';
 import {getCoverArtThumbnails} from 'services/musicbrainz/coverart';
 import {getServices} from 'services/mediaServices';
+import theaudiodb from 'services/theaudiodb';
 import youtubeApi from 'services/youtube/youtubeApi';
 import {dispatchMetadataChanges} from './metadataChanges';
 import {getCoverArtFromBlob} from './music-metadata-js';
+
+const logger = new Logger('thumbnails');
 
 export async function findThumbnails(
     item: MediaObject,
     extendedSearch = false,
     signal?: AbortSignal
 ): Promise<readonly Thumbnail[] | undefined> {
-    if (
-        !item ||
-        item.synthetic ||
-        (item.itemType !== ItemType.Album && item.itemType !== ItemType.Media) ||
-        (item.itemType === ItemType.Media && item.linearType === LinearType.Station)
-    ) {
-        return;
-    }
-    if (item.itemType === ItemType.Media) {
-        const externalUrl = item.link?.externalUrl;
-        if (externalUrl) {
-            const videoId = getYouTubeID(item.link?.externalUrl);
-            if (videoId) {
-                const video = await youtubeApi.getMediaItem(videoId);
-                return video.thumbnails;
+    try {
+        if (item.thumbnails?.[0]) {
+            return item.thumbnails;
+        }
+        if (
+            item.synthetic ||
+            (item.itemType !== ItemType.Album && item.itemType !== ItemType.Media) ||
+            (item.itemType === ItemType.Media && item.linearType)
+        ) {
+            return;
+        }
+        if (item.itemType === ItemType.Media) {
+            const externalUrl = item.link?.externalUrl;
+            if (externalUrl) {
+                const videoId = getYouTubeID(item.link?.externalUrl);
+                if (videoId) {
+                    const video = await youtubeApi.getMediaItem(videoId);
+                    return video.thumbnails;
+                }
+            }
+            if (extendedSearch && item.blob) {
+                const thumbnail = await getCoverArtFromBlob(item.blob);
+                if (thumbnail) {
+                    return [thumbnail];
+                }
             }
         }
-        if (extendedSearch && item.blob) {
-            const thumbnail = await getCoverArtFromBlob(item.blob);
-            if (thumbnail) {
-                return [thumbnail];
+        let thumbnails = findThumbnailsInListens(item);
+        if (!thumbnails) {
+            const [serviceId] = item.src.split(':');
+            if (extendedSearch) {
+                const [coverartThumbnails, lastfmThumbnails] = await Promise.all([
+                    getCoverArtThumbnails(item, true, signal),
+                    lastfmApi.getThumbnails(item, signal),
+                ]);
+                thumbnails = coverartThumbnails || lastfmThumbnails;
+            } else if (serviceId !== 'lastfm') {
+                thumbnails = await getCoverArtThumbnails(item, false, signal);
             }
         }
-    }
-    let thumbnails = findThumbnailsInListens(item);
-    if (!thumbnails) {
-        const [serviceId] = item.src.split(':');
-        if (extendedSearch) {
-            const [lastfmThumbnails, musicbrainzThumbnails] = await Promise.all([
-                lastfmApi.getThumbnails(item, signal),
-                getCoverArtThumbnails(item, true, signal),
-            ]);
-            thumbnails = lastfmThumbnails || musicbrainzThumbnails;
-        } else if (serviceId !== 'lastfm') {
-            thumbnails = await getCoverArtThumbnails(item, false, signal);
+        if (thumbnails?.length === 0) {
+            thumbnails = undefined;
         }
+        if (!thumbnails && extendedSearch) {
+            thumbnails = await theaudiodb.getThumbnails(item, signal);
+        }
+        if (thumbnails) {
+            dispatchMetadataChanges<MediaObject>({
+                match: (object) => object.src === item.src,
+                values: {thumbnails},
+            });
+        }
+        return thumbnails;
+    } catch (err) {
+        logger.error(err);
     }
-    if (thumbnails?.length === 0) {
-        thumbnails = undefined;
-    }
-    if (thumbnails) {
-        const src = item.src;
-        dispatchMetadataChanges<MediaObject>({
-            match: (item) => item.src === src,
-            values: {thumbnails},
-        });
-    }
-    return thumbnails;
 }
 
 export function getThumbnailUrl(thumbnail: Thumbnail): string {

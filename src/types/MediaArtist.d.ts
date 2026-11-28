@@ -11,4 +11,5 @@ export default interface MediaArtist extends BaseMediaObject {
     readonly origin?: string; // Where the artist is from (or the band was formed).
     readonly countryCode?: string;
     readonly followers?: number;
+    readonly website?: string;
 }

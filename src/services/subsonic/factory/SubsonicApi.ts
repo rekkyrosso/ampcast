@@ -439,7 +439,7 @@ export default class SubsonicApi {
                 if (!url) {
                     throw Error('No radio stream URL');
                 }
-                return item.proxy ? getProxyUrl(url) : url;
+                return item.proxy ? getProxyUrl('stream', url) : url;
             } else {
                 const [, type, ...rest] = item.src.split(':');
                 const id = rest.join(':');

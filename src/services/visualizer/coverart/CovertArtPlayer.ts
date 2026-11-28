@@ -79,6 +79,14 @@ export default class CovertArtPlayer extends AbstractVisualizerPlayer<CoverArtVi
         this.beatsPlayer.beatsColor = color;
     }
 
+    get beatsStyle(): 'beats' | 'wave' {
+        return this.beatsPlayer.style;
+    }
+
+    set beatsStyle(style: 'beats' | 'wave') {
+        this.beatsPlayer.style = style;
+    }
+
     get waveColor(): string {
         return this.beatsPlayer.waveColor;
     }

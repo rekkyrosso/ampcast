@@ -12,7 +12,7 @@ import {
 import MediaItem from 'types/MediaItem';
 import PlaylistItem from 'types/PlaylistItem';
 import Player from 'types/Player';
-import {exists} from 'utils';
+import {exists, isInternetRadioStation} from 'utils';
 import mediaPlayback from 'services/mediaPlayback';
 import HTML5Player from './HTML5Player';
 import observeNearEnd from './observeNearEnd';
@@ -166,7 +166,8 @@ export default class GaplessPlayer implements Player<MediaItem> {
     }
 
     canPlay(item: MediaItem): boolean {
-        return this.player1.canPlay(item);
+        // Don't use gapless playback for internet streams.
+        return this.player1.canPlay(item) && !isInternetRadioStation(item);
     }
 
     load(item: MediaItem): void {

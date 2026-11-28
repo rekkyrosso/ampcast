@@ -7,6 +7,7 @@ import MediaListLayout from 'types/MediaListLayout';
 import MediaServiceId from 'types/MediaServiceId';
 import MediaSource, {MediaSourceItems} from 'types/MediaSource';
 import Pager from 'types/Pager';
+import {titleCompare} from 'services/metadata';
 import countriesMap from 'services/countries';
 import SimplePager from 'services/pagers/SimplePager';
 import radioBrowserInfoApi from './radioBrowserInfoApi';
@@ -62,11 +63,20 @@ export async function getRadioBrowserInfoFilters(
     switch (filterType) {
         case FilterType.ByCountry: {
             const countries = await radioBrowserInfoApi.getCountries();
-            return countries.map((country) => ({
-                id: country.iso_3166_1,
-                title: countriesMap.get(country.iso_3166_1) || country.name,
-                count: country.stationcount,
-            }));
+            const filters = countries
+                .map((country) => ({
+                    id: country.iso_3166_1,
+                    title:
+                        countriesMap.get(country.iso_3166_1) || country.name || country.iso_3166_1,
+                    count: country.stationcount,
+                }))
+                .sort((a, b) => titleCompare(a.title, b.title));
+            filters.unshift({
+                id: '',
+                title: '(all)',
+                count: 0,
+            });
+            return filters;
         }
 
         default:

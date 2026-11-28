@@ -1,5 +1,4 @@
-import type {Observable} from 'rxjs';
-import {Subject, distinctUntilChanged, map, of, switchMap} from 'rxjs';
+import {Subject, distinctUntilChanged, of, switchMap} from 'rxjs';
 import {nanoid} from 'nanoid';
 import {HlsConfig} from 'hls.js';
 import ItemType from 'types/ItemType';
@@ -63,57 +62,62 @@ export class HLSMetadataPlayer extends HLSPlayer {
         });
     }
 
-    observeNowPlaying(station: PlaylistItem): Observable<PlaylistItem> {
-        return this.metadata$.pipe(
-            map((metadata) => (this.src === station.src ? metadata : undefined)),
-            distinctUntilChanged((a, b) => a?.key === b?.key),
-            switchMap((metadata) =>
-                metadata ? this.createNowPlayingItem(metadata, station) : of(station)
-            )
-        );
-    }
-
     canPlay(item: MediaItem): boolean {
         return super.canPlay(item) && item.playbackType === PlaybackType.HLSMetadata;
     }
 
-    private async createNowPlayingItem(
-        metadata: HLSMetadata,
-        station: PlaylistItem
-    ): Promise<PlaylistItem> {
+    protected watchNowPlaying(): void {
+        this.metadata$
+            .pipe(
+                distinctUntilChanged((a, b) => a?.key === b?.key),
+                switchMap((metadata) =>
+                    metadata ? this.createNowPlayingItem(metadata) : of(undefined)
+                )
+            )
+            .subscribe(this.nowPlaying$);
+    }
+
+    private async createNowPlayingItem(metadata: HLSMetadata): Promise<PlaylistItem | undefined> {
         if (__dev__) {
             this.logger.info('onMetadata', metadata);
         }
         try {
+            const station = this.item;
+            if (!station) {
+                return;
+            }
             const id3 = this.createId3TagReader(metadata);
             const artist = id3('TPE1');
             const stationName = id3('TRSN');
-            const item = await addMetadataToRadioTrack<PlaylistItem>({
-                id: nanoid(),
-                src: `internet-radio:track:${metadata.key}`,
-                itemType: ItemType.Media,
-                mediaType: MediaType.Audio,
-                linearType: LinearType.MusicTrack,
-                title: metadata.title,
-                description: id3('TIT3'),
-                album: id3('ALB'),
-                artists: artist ? [artist] : undefined,
-                stationName:
-                    station.linearType === LinearType.Station ? station.title : stationName,
-                stationSrc: station.src,
-                duration: Number(id3('TLEN')) / 1000 || 0,
-                playedAt: 0,
-                year: Number(id3('TORY')) || undefined,
-                badge: id3('TFLT'),
-                bitRate: Number(id3('TXXX', 'adr')) || undefined,
-                isrc: id3('TSRC'),
-                externalUrl: id3('WORS'),
-            });
+            const item = await addMetadataToRadioTrack<PlaylistItem>(
+                {
+                    id: nanoid(),
+                    src: `internet-radio:track:${metadata.key}`,
+                    itemType: ItemType.Media,
+                    mediaType: MediaType.Audio,
+                    linearType: LinearType.MusicTrack,
+                    title: metadata.title,
+                    description: id3('TIT3'),
+                    album: id3('ALB'),
+                    artists: artist ? [artist] : undefined,
+                    stationName:
+                        station.linearType === LinearType.Station ? station.title : stationName,
+                    stationSrc: station.src,
+                    duration: Number(id3('TLEN')) / 1000 || 0,
+                    playedAt: 0,
+                    year: Number(id3('TORY')) || undefined,
+                    badge: id3('TFLT'),
+                    bitRate: Number(id3('TXXX', 'adr')) || undefined,
+                    isrc: id3('TSRC'),
+                    externalUrl: id3('WORS'),
+                },
+                station
+            );
             if (stationName && stationName !== this.currentStationName) {
                 this.currentStationName = stationName;
                 this.updateStationMetadata(stationName, metadata, station);
             }
-            if (!item.thumbnails) {
+            if (item.thumbnails === station.thumbnails) {
                 const thumbnails = this.createThumbnails(metadata.tags.WXXX) || station.thumbnails;
                 if (thumbnails) {
                     return {...item, thumbnails};
@@ -122,7 +126,6 @@ export class HLSMetadataPlayer extends HLSPlayer {
             return item;
         } catch (err) {
             this.logger.error(err);
-            return station;
         }
     }
 
@@ -133,8 +136,7 @@ export class HLSMetadataPlayer extends HLSPlayer {
             ?.filter((tag) => tag.info.startsWith('artworkURL_'))
             .map((tag) => {
                 const width = Number(tag.info.replace(/^artworkURL_(\d+).*$/, '$1')) || 0;
-                const url = tag.data.replace('/somafm.com/', '/api.somafm.com/');
-                return {url, width, height: width};
+                return {url: tag.data, width, height: width};
             })
             .filter((thumbnail) => thumbnail.width > 0);
         return thumbnails?.length ? thumbnails : undefined;
@@ -143,7 +145,7 @@ export class HLSMetadataPlayer extends HLSPlayer {
     private updateStationMetadata(
         stationName: string,
         metadata: HLSMetadata,
-        station: PlaylistItem
+        station: MediaItem
     ): void {
         if (station.linearType) {
             // It already knows it's a station.

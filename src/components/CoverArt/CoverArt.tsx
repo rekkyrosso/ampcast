@@ -5,13 +5,10 @@ import LinearType from 'types/LinearType';
 import MediaObject from 'types/MediaObject';
 import MediaType from 'types/MediaType';
 import Thumbnail from 'types/Thumbnail';
-import {Logger} from 'utils';
 import {findThumbnails, getThumbnailUrl, isSameThumbnails} from 'services/metadata';
 import Icon, {IconName} from 'components/Icon';
 import MediaIcon from 'components/Icon/MediaIcon';
 import './CoverArt.scss';
-
-const logger = new Logger('CoverArt');
 
 export interface CoverArtProps {
     className?: string;
@@ -64,20 +61,13 @@ function CoverArtImage({item, size, extendedSearch, onLoad, onError}: CoverArtPr
             const controller = new AbortController();
             const subscription = defer(() =>
                 findThumbnails(item, extendedSearch, controller.signal)
-            ).subscribe({
-                next: (thumbnails) => {
-                    if (thumbnails?.[0]) {
-                        setThumbnails(thumbnails);
-                    } else {
-                        setInError(true);
-                        onError?.();
-                    }
-                },
-                error: (err) => {
-                    logger.warn(err);
+            ).subscribe((thumbnails) => {
+                if (thumbnails?.[0]) {
+                    setThumbnails(thumbnails);
+                } else {
                     setInError(true);
                     onError?.();
-                },
+                }
             });
             return () => {
                 subscription.unsubscribe();

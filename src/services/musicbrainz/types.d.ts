@@ -56,7 +56,7 @@ declare namespace MusicBrainz {
         readonly title: string;
         readonly length: number; // Ms
         readonly 'first-release-date': string; // YYY-MM-DD
-        readonly video: boolean;
+        readonly video: boolean | null;
         readonly disambiguation: string; // version info (e.g. 'explicit', '12" release')
         readonly 'artist-credit'?: readonly ArtistCredit[];
         readonly relations?: readonly Relationship[];

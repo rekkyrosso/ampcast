@@ -29,6 +29,7 @@ export type MBMediaItem = MediaItem & {
         readonly status: string;
         readonly country: string;
         readonly format: string;
+        readonly video: boolean;
         readonly primaryType: string;
         readonly secondaryType?: string;
     };
@@ -473,6 +474,7 @@ function createMediaItemsFromRecordings(
 ): MBMediaItem[] {
     const items: MBMediaItem[] = [];
     for (const recording of recordings) {
+        const video = recording.video || false;
         const releases = recording.releases || [];
         for (const release of releases) {
             const status = release.status || '';
@@ -484,7 +486,14 @@ function createMediaItemsFromRecordings(
                 const format = medium.format || '';
                 const tracks = medium.track || [];
                 for (const track of tracks) {
-                    const musicBrainz = {status, country, format, primaryType, secondaryType};
+                    const musicBrainz = {
+                        status,
+                        country,
+                        format,
+                        primaryType,
+                        secondaryType,
+                        video,
+                    };
                     const item = createMediaItem(track, recording, release);
                     items.push({...item, musicBrainz});
                 }
@@ -494,8 +503,9 @@ function createMediaItemsFromRecordings(
 
     return items.sort(
         (a, b) =>
-            (digitalFormats[a.musicBrainz.format] || 99) -
-            (digitalFormats[b.musicBrainz.format] || 99)
+            (a.year || 9999) - (b.year || 9999) ||
+            (a.musicBrainz.video ? 99 : digitalFormats[a.musicBrainz.format] || 99) -
+                (a.musicBrainz.video ? 99 : digitalFormats[b.musicBrainz.format] || 99)
     );
 }
 
@@ -517,13 +527,13 @@ export function createMediaItem(
         album: release.title,
         albumArtists: albumArtist?.name ? [albumArtist.name] : undefined,
         duration: track.length / 1000 || 0,
-        track: Number(track.number),
+        track: Number(track.number) || undefined,
         recording_mbid: recording.id,
         track_mbid: track.id,
         release_mbid: release.id,
         artist_mbids: artists?.map((artist) => artist.id),
         isrc: recording.isrcs?.[0],
-        year: new Date(recording['first-release-date']).getFullYear() || undefined,
+        year: new Date(release.date as string).getFullYear() || undefined,
         playedAt: 0,
     };
 }

@@ -9,8 +9,8 @@ export default async function router(req, res, defaultHandler) {
             handleBandcamp(req, res);
         } else if (req.url.startsWith('/soundcloud/oauth/token')) {
             await handleSoundCloudAuth(req, res);
-        } else if (req.url.startsWith('/stream')) {
-            handleStream(req, res);
+        } else if (req.url.startsWith('/image') || req.url.startsWith('/stream')) {
+            proxyRequest(req, res);
         } else {
             await defaultHandler(req, res);
         }
@@ -50,10 +50,10 @@ async function handleSoundCloudAuth(req, res) {
     }
 }
 
-function handleStream(req, res) {
+function proxyRequest(req, res) {
     if (req.headers.origin) {
         const originUrl = new URL(req.headers.origin);
-        if (originUrl.origin !== req.headers.host) {
+        if (originUrl.host !== req.headers.host) {
             textResponse(req, res, 403, 'Forbidden');
             return;
         }
@@ -61,6 +61,13 @@ function handleStream(req, res) {
 
     const urlObject = new URL(`http://abc.xyz${req.url}`);
     const url = urlObject.searchParams.get('url');
+
+    if (!validateUrl(url)) {
+        textResponse(req, res, 400, 'Bad Request');
+        return;
+    }
+
+    // Adding an extra param seems to help for some reason.
     const targetUrl = new URL(url);
     targetUrl.searchParams.set('ampcast', 1);
 

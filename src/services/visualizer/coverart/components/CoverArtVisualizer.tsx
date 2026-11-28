@@ -1,4 +1,5 @@
 import React, {useEffect, useMemo, useRef, useState} from 'react';
+import LinearType from 'types/LinearType';
 import MediaType from 'types/MediaType';
 import PlaylistItem from 'types/PlaylistItem';
 import type CovertArtController from '../CovertArtController';
@@ -23,12 +24,17 @@ export default function CoverArtVisualizer() {
     const currentId = item?.id || '';
     const prevId = usePrevious(currentId);
     const changed = (prevId !== undefined && currentId !== prevId) || currentIndex === -1;
+    const isPlayingTrack = item && (!item.linearType || item.linearType === LinearType.MusicTrack);
 
     useEffect(() => {
         if (currentIndex !== -1) {
             player.currentIndex = currentIndex;
         }
     }, [player, currentIndex]);
+
+    useEffect(() => {
+        player.beatsStyle = isPlayingTrack ? 'beats' : 'wave';
+    }, [player, isPlayingTrack]);
 
     useEffect(() => {
         player.appendTo(ref.current!);

@@ -8,12 +8,15 @@ import PlaybackType from 'types/PlaybackType';
 import {Logger, canProxy, getProxyUrl, mediaTypes, toUtf8, uniq} from 'utils';
 import {MAX_DURATION} from 'services/constants';
 import lastfmApi from 'services/lastfm/lastfmApi';
+import listenbrainzApi from 'services/listenbrainz/listenbrainzApi';
 import mixcloudApi from 'services/mixcloud/mixcloudApi';
-import musicbrainzApi, {MBMediaItem} from 'services/musicbrainz/musicbrainzApi';
+import musicbrainzApi from 'services/musicbrainz/musicbrainzApi';
 import soundcloudApi from 'services/soundcloud/soundcloudApi';
+import theaudiodb from 'services/theaudiodb';
 import youtubeApi from 'services/youtube/youtubeApi';
 import {createMediaItemFromStream} from './music-metadata-js';
 import {findBestMatch} from './matcher';
+import {findThumbnails} from './thumbnails';
 import {parsePlaylist} from './playlistParser';
 
 const logger = new Logger('metadata');
@@ -23,53 +26,73 @@ export interface AddMetadataOptions {
     strictMatch?: boolean;
 }
 
-export async function addMetadata<T extends MediaItem>(item: T): Promise<T> {
+async function addMetadata<T extends MediaItem>(item: T): Promise<T> {
     try {
         const {artists: [artist = ''] = [], title} = item;
-        if (artist) {
+        if (artist && title) {
             const transposedItem = {...item, title: artist, artists: [title]};
 
             // First use MusicBrainz API.
-            let mbItems: readonly MBMediaItem[] = [];
+            let foundItem: MediaItem | undefined;
             try {
-                mbItems = await musicbrainzApi.search(artist, title);
-            } catch (err) {
-                logger.error(err);
+                const mbItems = await musicbrainzApi.search(artist, title);
+                foundItem =
+                    musicbrainzApi.findBestMatch(mbItems, item) ||
+                    musicbrainzApi.findBestMatch(mbItems, transposedItem);
+            } catch (err: any) {
+                if (Number(err?.status) < 500) {
+                    logger.error(err);
+                }
+                // ListenBrainz API.
+                try {
+                    const lbItems = await listenbrainzApi.search(artist, title);
+                    foundItem =
+                        findBestMatch(lbItems, item) || findBestMatch(lbItems, transposedItem);
+                } catch (err: any) {
+                    if (Number(err?.status) < 500) {
+                        logger.error(err);
+                    }
+                }
             }
-            let mbItem = musicbrainzApi.findBestMatch(mbItems, item);
-            if (!mbItem) {
-                mbItem = musicbrainzApi.findBestMatch(mbItems, transposedItem);
-            }
-            if (mbItem) {
-                const enhancedItem = bestOf(mbItem, item) as T;
-                const lastfmItem = await lastfmApi.addMetadata(enhancedItem);
+            if (foundItem) {
+                const enhancedItem = bestOf(foundItem, item) as T;
+                (enhancedItem as any).src = item.src;
+                const [audiodbItem, lastfmItem] = await Promise.all([
+                    theaudiodb.addMetadata(enhancedItem),
+                    lastfmApi.addMetadata(enhancedItem),
+                ]);
                 return {
                     ...enhancedItem,
-                    src: item.src,
-                    thumbnails: lastfmItem.thumbnails,
-                    duration: item.duration || lastfmItem.duration,
+                    thumbnails: audiodbItem.thumbnails || lastfmItem.thumbnails,
                 };
+            }
+            // TheAudioDB.
+            const enhancedItem = await theaudiodb.addMetadata(item);
+            if (enhancedItem !== item) {
+                let thumbnails = enhancedItem.thumbnails;
+                if (!thumbnails) {
+                    thumbnails = await lastfmApi.getThumbnails(enhancedItem);
+                }
+                return {...enhancedItem, thumbnails};
             }
             // last.fm search.
             const lastfmItems = await lastfmApi.search(`${artist} ${title}`);
-            const lastfmItem = lastfmItems.find(
-                (lastfmItem) =>
-                    findBestMatch([lastfmItem], item) || findBestMatch([lastfmItem], transposedItem)
-            );
+            const lastfmItem =
+                findBestMatch(lastfmItems, item) || findBestMatch(lastfmItems, transposedItem);
             if (lastfmItem) {
                 const {title, artists, thumbnails} = lastfmItem;
                 return {
                     ...item,
-                    src: item.src,
                     title,
                     artists,
                     thumbnails,
                 };
-            }
-            // last.fm track info.
-            const enhancedItem = await lastfmApi.addMetadata<T>(item, {overWrite: true});
-            if (enhancedItem !== item) {
-                return {...enhancedItem, src: item.src};
+            } else {
+                // last.fm track info.
+                const enhancedItem = await lastfmApi.addMetadata<T>(item, {overWrite: true});
+                if (enhancedItem !== item) {
+                    return enhancedItem;
+                }
             }
         }
     } catch (err) {
@@ -78,15 +101,26 @@ export async function addMetadata<T extends MediaItem>(item: T): Promise<T> {
     return item;
 }
 
-export async function addMetadataToRadioTrack<T extends MediaItem>(item: T): Promise<T> {
-    const enhancedItem = await addMetadata(item);
-    if (enhancedItem === item) {
-        return item;
-    } else {
+export async function addMetadataToRadioTrack<T extends MediaItem>(
+    item: T,
+    station: MediaItem
+): Promise<T> {
+    if (item.linearType === undefined) {
+        const enhancedItem = await addMetadata(item);
+        let thumbnails = enhancedItem.thumbnails;
+        if (!thumbnails && enhancedItem !== item) {
+            thumbnails = await findThumbnails(enhancedItem, false);
+        }
+        if (!thumbnails) {
+            thumbnails = station.thumbnails;
+        }
         return {
             ...enhancedItem,
-            linearType: LinearType.MusicTrack,
+            linearType: enhancedItem === item ? LinearType.Unknown : LinearType.MusicTrack,
+            thumbnails,
         };
+    } else {
+        return item;
     }
 }
 
@@ -286,7 +320,7 @@ export async function createMediaItemFromUrl(
             logger.error(err);
             if (err?.name !== 'TimeoutError' && canProxy()) {
                 try {
-                    const proxyUrl = getProxyUrl(url);
+                    const proxyUrl = getProxyUrl('stream', url);
                     const item = await getStreamingItem(proxyUrl);
                     return {...item, src: url, proxy: true};
                 } catch (err) {

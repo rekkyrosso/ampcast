@@ -16,6 +16,7 @@ import {
 } from 'services/mediaServices';
 import {bestOf, getArtistAndTitle, findMatches, removeFeaturedArtists} from 'services/metadata';
 import soundcloudApi from 'services/soundcloud/soundcloudApi';
+import theaudiodb from 'services/theaudiodb';
 import youtubeApi from 'services/youtube/youtubeApi';
 import {
     dispatchLookupStartEvent,
@@ -103,6 +104,34 @@ class Lookup {
         return isPlayableSrc(src, true);
     }
 
+    private async createYouTubeItem(
+        item: PlaylistItem,
+        idOrUrl: string
+    ): Promise<MediaItem | undefined> {
+        try {
+            const foundItem = await youtubeApi.getMediaItem(idOrUrl);
+            if (foundItem.itemType === ItemType.Media) {
+                const {artist, title} = getArtistAndTitle(item);
+                return {
+                    ...foundItem,
+                    scrobbleAs: {
+                        artist,
+                        title,
+                        album: item.album,
+                    },
+                    album: item.album,
+                    recording_mbid: item.recording_mbid,
+                    release_mbid: item.release_mbid,
+                    artist_mbids: item.artist_mbids,
+                    isrc: item.src,
+                };
+            }
+        } catch (err) {
+            this.throwIfCancelled();
+            logger.error(err);
+        }
+    }
+
     private async findItem(item: PlaylistItem): Promise<MediaItem | undefined> {
         const listen = this.getPlayableListen(item);
         if (listen && this.canPlayNow(listen)) {
@@ -151,16 +180,33 @@ class Lookup {
             );
         }
 
-        const foundItem = matches[0];
+        let foundItem: MediaItem | undefined = matches[0];
 
         if (!foundItem) {
-            const foundItemByUrl = await this.fromMusicBrainzUrls(item);
-            if (foundItemByUrl) {
-                return foundItemByUrl;
-            }
+            foundItem = await this.fromAudioDB(item);
+        }
+
+        if (!foundItem) {
+            foundItem = await this.fromMusicBrainzUrls(item);
         }
 
         return foundItem || listen || linkedItem;
+    }
+
+    private async fromAudioDB(item: PlaylistItem): Promise<MediaItem | undefined> {
+        try {
+            this.throwIfCancelled();
+            item = await theaudiodb.addMetadata(item, this.signal);
+            this.throwIfCancelled();
+            const youtubeId = item?.youtube_id;
+            if (youtubeId) {
+                const youtubeItem = await this.createYouTubeItem(item, youtubeId);
+                return youtubeItem;
+            }
+        } catch (err) {
+            this.throwIfCancelled();
+            logger.error(err);
+        }
     }
 
     private async fromLinkedItem(linkedItem: PlaylistItem): Promise<MediaItem | null> {
@@ -209,14 +255,11 @@ class Lookup {
                 // MusicBrainz doesn't have many external URLs in its database.
                 // They may not be 100% reliable either.
                 // So just use the YouTube ones.
-
                 this.throwIfCancelled();
                 const youtubeUrl = urls.find((url) => /youtu\.?be/.test(url));
                 if (youtubeUrl) {
-                    const foundItem = await youtubeApi.getMediaItem(youtubeUrl);
-                    if (foundItem.itemType === ItemType.Media) {
-                        return foundItem;
-                    }
+                    const youtubeItem = await this.createYouTubeItem(item, youtubeUrl);
+                    return youtubeItem;
                 }
             }
         } catch (err) {

@@ -113,11 +113,11 @@ export default function CurrentlyPlaying({item, player, hidden = false}: Current
             setTextTone(isDark(textColor) ? 'dark' : 'light');
             setTextShadow(isLighter(textColor, backgroundColor));
             player.backgroundColor = backgroundColor;
-            player.backgroundColor2 = backgroundColor2;
+            player.backgroundColor2 = isPlayingTrack ? backgroundColor2 : backgroundColor;
             player.waveColor = textColor;
             player.beatsColor = beatsColor;
         }
-    }, [player, coverArtColors]);
+    }, [player, coverArtColors, isPlayingTrack]);
 
     return (
         <div

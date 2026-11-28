@@ -1,0 +1,211 @@
+declare namespace TheAudioDB {
+    interface Artist {
+        readonly idArtist: string;
+        readonly strArtist: string;
+        readonly strArtistStripped: string | null;
+        readonly strArtistAlternate: string | null;
+        readonly strLabel: string | null;
+        readonly idLabel: string | null;
+        readonly intFormedYear: string | null;
+        readonly intBornYear: string | null;
+        readonly intDiedYear: string | null;
+        readonly intPopularity: string | null;
+        readonly intFollowers: string | null;
+        readonly strDisbanded: string | null;
+        readonly strStyle: string | null;
+        readonly strGenre: string | null;
+        readonly strMood: string | null;
+        readonly strWebsite: string | null;
+        readonly strFacebook: string | null;
+        readonly strTwitter: string | null;
+        readonly strBiography: string | null;
+        readonly strBiographyDE: string | null;
+        readonly strBiographyFR: string | null;
+        readonly strBiographyCN: string | null;
+        readonly strBiographyIT: string | null;
+        readonly strBiographyJP: string | null;
+        readonly strBiographyRU: string | null;
+        readonly strBiographyES: string | null;
+        readonly strBiographyPT: string | null;
+        readonly strBiographySE: string | null;
+        readonly strBiographyNL: string | null;
+        readonly strBiographyHU: string | null;
+        readonly strBiographyNO: string | null;
+        readonly strBiographyIL: string | null;
+        readonly strBiographyPL: string | null;
+        readonly strGender: string | null;
+        readonly intMembers: string | null;
+        readonly strCountry: string | null;
+        readonly strCountryCode: string | null;
+        readonly strArtistThumb: string | null;
+        readonly strArtistLogo: string | null;
+        readonly strArtistCutout: string | null;
+        readonly strArtistClearart: string | null;
+        readonly strArtistWideThumb: string | null;
+        readonly strArtistFanart: string | null;
+        readonly strArtistFanart2: string | null;
+        readonly strArtistFanart3: string | null;
+        readonly strArtistFanart4: string | null;
+        readonly strArtistBanner: string | null;
+        readonly strMusicBrainzID: string | null;
+        readonly strISNIcode: string | null;
+        readonly strLastFMChart: string | null;
+        readonly intCharted: string | null;
+        readonly intChecked: string | null;
+        readonly strLocked: string;
+    }
+
+    interface ArtistsResponse {
+        readonly artists: readonly Artist[] | null;
+    }
+
+    interface Album {
+        readonly idAlbum: string;
+        readonly strAlbum: string;
+        readonly idArtist: string | null;
+        readonly strArtist: string | null;
+        readonly idLabel: string | null;
+        readonly strAlbumStripped: string | null;
+        readonly strArtistStripped: string | null;
+        readonly intYearReleased: string | null;
+        readonly strStyle: string | null;
+        readonly strGenre: string | null;
+        readonly strLabel: string | null;
+        readonly strReleaseFormat: string | null;
+        readonly intSales: string | null;
+        readonly strAlbumThumb: string | null;
+        readonly strAlbumThumbHQ: string | null;
+        readonly strAlbumBack: string | null;
+        readonly strAlbumCDart: string | null;
+        readonly strAlbumSpine: string | null;
+        readonly strAlbum3DCase: string | null;
+        readonly strAlbum3DFlat: string | null;
+        readonly strAlbum3DFace: string | null;
+        readonly strAlbum3DThumb: string | null;
+        readonly strDescription: string | null;
+        readonly strDescriptionDE: string | null;
+        readonly strDescriptionFR: string|null
+        readonly strDescriptionCN: string | null;
+        readonly strDescriptionIT: string | null;
+        readonly strDescriptionJP: string | null;
+        readonly strDescriptionRU: string | null;
+        readonly strDescriptionES: string | null;
+        readonly strDescriptionPT: string | null;
+        readonly strDescriptionSE: string | null;
+        readonly strDescriptionNL: string | null;
+        readonly strDescriptionHU: string | null;
+        readonly strDescriptionNO: string | null;
+        readonly strDescriptionIL: string | null;
+        readonly strDescriptionPL: string | null;
+        readonly intLoved: string | null;
+        readonly intScore: string | null;
+        readonly intScoreVotes: string | null;
+        readonly intPopularity: string | null;
+        readonly strReview: string | null;
+        readonly strMood: string | null;
+        readonly strTheme: string | null;
+        readonly strSpeed: string | null;
+        readonly strLocation: string | null;
+        readonly strMusicBrainzID: string | null;
+        readonly strMusicBrainzArtistID: string | null;
+        readonly strAllMusicID: string | null;
+        readonly strBBCReviewID: string | null;
+        readonly strRateYourMusicID: string | null;
+        readonly strDiscogsID: string | null;
+        readonly strWikidataID: string | null;
+        readonly strWikipediaID: string | null;
+        readonly strGeniusID: string | null;
+        readonly strLyricWikiID: string | null;
+        readonly strMusicMozID: string | null;
+        readonly strItunesID: string | null;
+        readonly strAmazonID: string | null;
+        readonly strUPCID: string | null;
+        readonly strSpotifyID: string | null;
+        readonly intChecked: string | null;
+        readonly strLocked: string;
+    }
+
+    interface AlbumsResponse {
+        readonly album: readonly Album[] | null;
+    }
+
+    interface Track {
+        readonly idTrack: string;
+        readonly strTrack: string;
+        readonly idAlbum: string | null;
+        readonly strAlbum: string | null;
+        readonly idArtist: string | null;
+        readonly strArtist: string | null;
+        readonly idLyric: string | null;
+        readonly idIMVDB: string | null;
+        readonly strArtistAlternate: string | null;
+        readonly intCD: string | null;
+        readonly intDuration: string | null;
+        readonly strGenre: string | null;
+        readonly strMood: string | null;
+        readonly strStyle: string | null;
+        readonly intTempo: string | null;
+        readonly strTimeSignature: string | null;
+        readonly strKey: string | null;
+        readonly strOpenKey: string | null;
+        readonly intDanceability: string | null;
+        readonly intAcousticness: string | null;
+        readonly intValence: string | null;
+        readonly intEnergy: string | null;
+        readonly intLiveness: string | null;
+        readonly intInstrumentalness: string | null;
+        readonly intSpeechiness: string | null;
+        readonly strTheme: string | null;
+        readonly strDescriptionEN: string | null;
+        readonly strDescriptionDE: string | null;
+        readonly strDescriptionFR: string | null;
+        readonly strDescriptionCN: string | null;
+        readonly strDescriptionIT: string | null;
+        readonly strDescriptionJP: string | null;
+        readonly strDescriptionRU: string | null;
+        readonly strDescriptionES: string | null;
+        readonly strDescriptionPT: string | null;
+        readonly strDescriptionSE: string | null;
+        readonly strDescriptionNL: string | null;
+        readonly strDescriptionHU: string | null;
+        readonly strDescriptionNO: string | null;
+        readonly strDescriptionIL: string | null;
+        readonly strDescriptionPL: string | null;
+        readonly strTrackThumb: string | null;
+        readonly strTrack3DCase: string | null;
+        readonly strTrackLyrics: string | null;
+        readonly strMusicVid: string | null;
+        readonly strMusicVidDirector: string | null;
+        readonly strMusicVidCompany: string | null;
+        readonly strMusicVidScreen1: string | null;
+        readonly strMusicVidScreen2: string | null;
+        readonly strMusicVidScreen3: string | null;
+        readonly strMusicVidScreen4: string | null;
+        readonly intMusicVidViews: string | null;
+        readonly intMusicVidLikes: string | null;
+        readonly intMusicVidDislikes: string | null;
+        readonly intMusicVidFavorites: string | null;
+        readonly intMusicVidComments: string | null;
+        readonly intTrackNumber: string | null;
+        readonly intLoved: string | null;
+        readonly intScore: string | null;
+        readonly intPopularity: string | null;
+        readonly intScoreVotes: string | null;
+        readonly intTotalListeners: string | null;
+        readonly intTotalPlays: string | null;
+        readonly strMusicBrainzID: string | null;
+        readonly strMusicBrainzAlbumID: string | null;
+        readonly strMusicBrainzArtistID: string | null;
+        readonly strSpotifyID: string | null;
+        readonly strDeezerID: string | null;
+        readonly strISRC: string | null;
+        readonly intChecked: string | null;
+        readonly intChecked2: string | null;
+        readonly intChecked3: string | null;
+        readonly strLocked: string;
+    }
+
+    interface TracksResponse {
+        readonly track: readonly Track[] | null;
+    }
+}

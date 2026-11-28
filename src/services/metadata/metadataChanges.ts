@@ -27,6 +27,24 @@ export function dispatchMetadataChanges<T extends MediaObject>(
     }
 }
 
+export function dispatchDiff<T extends MediaObject>(item: T, changes: Partial<T>): void {
+    let changed = false;
+    const values: Partial<T> = {};
+    const keys = Object.keys(changes) as (keyof T)[];
+    keys.forEach((key) => {
+        if (changes[key] !== item[key]) {
+            changed = true;
+            values[key] = changes[key];
+        }
+    });
+    if (changed) {
+        dispatchMetadataChanges({
+            match: (object) => object.src === item.src,
+            values,
+        });
+    }
+}
+
 export function observeMetadataChanges<T extends MediaObject>(): Observable<
     readonly MetadataChange<T>[]
 > {

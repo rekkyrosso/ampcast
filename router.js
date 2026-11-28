@@ -6,36 +6,19 @@ const proxy = httpProxy.createProxyServer({});
 async function router(req, res, defaultHandler) {
     try {
         if (req.url.startsWith('/bandcamp/api')) {
-            handleBandcamp(req, res);
+            proxyBandcamp(req, res);
         } else if (req.url.startsWith('/lastfm/sign')) {
             handleLastFmSign(req, res);
         } else if (req.url.startsWith('/soundcloud/oauth/token')) {
             await handleSoundCloudAuth(req, res);
-        } else if (req.url.startsWith('/stream')) {
-            handleStream(req, res);
+        } else if (req.url.startsWith('/image') || req.url.startsWith('/stream')) {
+            proxyRequest(req, res);
         } else {
             await defaultHandler(req, res);
         }
     } catch (err) {
         handleError(req, res, err);
     }
-}
-
-function handleBandcamp(req, res) {
-    const target = `https://bandcamp.com/api/subsonic${req.url.replace('/bandcamp/api', '')}`;
-
-    console.log('PROXY', target.replace(/\?.*$/, ''));
-
-    proxy.web(
-        req,
-        res,
-        {
-            target,
-            changeOrigin: true,
-            followRedirects: true,
-        },
-        (err) => handleError(req, res, err)
-    );
 }
 
 function handleLastFmSign(req, res) {
@@ -77,10 +60,27 @@ async function handleSoundCloudAuth(req, res) {
     }
 }
 
-function handleStream(req, res) {
+function proxyBandcamp(req, res) {
+    const target = `https://bandcamp.com/api/subsonic${req.url.replace('/bandcamp/api', '')}`;
+
+    console.log('PROXY', target.replace(/\?.*$/, ''));
+
+    proxy.web(
+        req,
+        res,
+        {
+            target,
+            changeOrigin: true,
+            followRedirects: true,
+        },
+        (err) => handleError(req, res, err)
+    );
+}
+
+function proxyRequest(req, res) {
     if (req.headers.origin) {
         const originUrl = new URL(req.headers.origin);
-        if (originUrl.origin !== req.headers.host) {
+        if (originUrl.host !== req.headers.host) {
             textResponse(req, res, 403, 'Forbidden');
             return;
         }
@@ -88,6 +88,13 @@ function handleStream(req, res) {
 
     const urlObject = new URL(`http://abc.xyz${req.url}`);
     const url = urlObject.searchParams.get('url');
+
+    if (!validateUrl(url)) {
+        textResponse(req, res, 400, 'Bad Request');
+        return;
+    }
+
+    // Adding an extra param seems to help for some reason.
     const targetUrl = new URL(url);
     targetUrl.searchParams.set('ampcast', 1);
 
@@ -147,6 +154,15 @@ function getEnv(key) {
         value = value.slice(1, -1);
     }
     return value.trim();
+}
+
+function validateUrl(url) {
+    try {
+        new URL(url);
+        return true;
+    } catch {
+        return false;
+    }
 }
 
 module.exports = router;

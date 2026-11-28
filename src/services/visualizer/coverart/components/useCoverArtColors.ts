@@ -10,8 +10,10 @@ import {
     getSwatches,
 } from 'colorthief';
 import {
+    canProxy,
     exists,
     filterNotEmpty,
+    getProxyUrl,
     isDark,
     isDarker,
     isReadable,
@@ -36,7 +38,7 @@ export default function useCoverArtColors(coverArtUrl: string): CovertArtColors 
 
     useEffect(() => {
         setCoverArtColors(defaultColors);
-        if (!coverArtUrl) {
+        if (!validateUrl(coverArtUrl)) {
             return;
         }
         const controller = new AbortController();
@@ -81,10 +83,15 @@ export default function useCoverArtColors(coverArtUrl: string): CovertArtColors 
         } else {
             img.onload = () => onload(img);
             img.onerror = () => {
-                // Try again but break the cache.
                 const img = new Image();
                 img.crossOrigin = 'anonymous';
-                img.src = `${coverArtUrl}${coverArtUrl.includes('?') ? '&' : '?'}retry-ts=${Date.now()}`;
+
+                if (canProxy()) {
+                    img.src = getProxyUrl('image', coverArtUrl);
+                } else {
+                    // Try again but break the cache.
+                    img.src = `${coverArtUrl}${coverArtUrl.includes('?') ? '&' : '?'}retry-ts=${Date.now()}`;
+                }
 
                 if (img.complete) {
                     onload(img);
@@ -275,14 +282,20 @@ function findMostVibrant(palette: readonly ColorThiefColor[]): ColorThiefColor |
     }
 }
 
+function validateUrl(src: string): boolean {
+    try {
+        new URL(src);
+        return true;
+    } catch {
+        return false;
+    }
+}
+
 function tweakUrl(src: string): string {
     // Re-arrange the search params to create a new URL.
     // This will bust the cache and return the same resource.
     // This fixes Plex errors re-fetching an image.
     try {
-        if (src.startsWith('/')) {
-            src = `${location.origin}${src}`;
-        }
         const url = new URL(src);
         const [[key, value = ''] = []] = [...url.searchParams];
         if (key) {
