@@ -62,6 +62,14 @@ const soundcloudSettings = {
         authStorage.setJson('token', token);
     },
 
+    get tokenExpiresAt(): number {
+        return authStorage.getNumber('tokenExpiresAt');
+    },
+
+    set tokenExpiresAt(expiresAt: number) {
+        authStorage.setNumber('tokenExpiresAt', expiresAt);
+    },
+
     get userId(): number {
         return userStorage.getNumber('userId');
     },
@@ -101,6 +109,7 @@ const soundcloudSettings = {
 
     clear(): void {
         authStorage.removeItem('token');
+        authStorage.removeItem('tokenExpiresAt');
         userStorage.clear();
     },
 };

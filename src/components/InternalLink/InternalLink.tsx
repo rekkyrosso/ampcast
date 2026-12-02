@@ -40,7 +40,7 @@ export default function InternalLink({path, className = '', children}: InternalL
             href={`#!/${path}`}
             tabIndex={-1}
             onClick={handleClick}
-            onAuxClick={preventDefault}
+            onAuxClick={browser.isElectron ? preventDefault : undefined}
         >
             {children}
         </a>

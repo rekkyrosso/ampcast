@@ -141,12 +141,21 @@ export default class ListenBrainzHistoryPager extends SequentialPager<MediaItem>
                     if (url.includes('spotify.com')) {
                         return this.getSpotifySrc(url);
                     }
-                    if (url.includes('tidal.com')) {
-                        return 'tidal:';
-                    }
                     if (/youtu\.?be/.test(url)) {
                         return youtubeApi.getVideoSrc(url);
                     }
+                }
+                switch (info.music_service) {
+                    case 'music.apple.com':
+                        return 'apple:';
+                    case 'bandcamp.com':
+                        return 'bandcamp:';
+                    case 'soundcloud.com':
+                        return 'soundcloud:';
+                    case 'spotify.com':
+                        return 'spotify:';
+                    case 'youtube.com':
+                        return 'youtube:';
                 }
                 const musicServiceName = info.music_service_name?.toLowerCase();
                 if (musicServiceName) {

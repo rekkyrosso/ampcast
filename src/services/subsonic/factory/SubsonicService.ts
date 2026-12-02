@@ -21,7 +21,7 @@ import MediaType from 'types/MediaType';
 import Pager, {Page, PagerConfig} from 'types/Pager';
 import PersonalMediaLibrary from 'types/PersonalMediaLibrary';
 import PersonalMediaService from 'types/PersonalMediaService';
-import {PersonalMediaServiceId} from 'types/MediaServiceId';
+import MediaServiceId from 'types/MediaServiceId';
 import Pin, {Pinnable} from 'types/Pin';
 import PlaybackData from 'types/PlaybackData';
 import ServiceType from 'types/ServiceType';
@@ -86,8 +86,8 @@ export default class SubsonicService implements PersonalMediaService {
     readonly logger: Logger;
     readonly serviceType = ServiceType.PersonalMedia;
     readonly browsable = true;
-    readonly id: PersonalMediaServiceId;
-    readonly icon: PersonalMediaServiceId;
+    readonly id: MediaServiceId;
+    readonly icon: MediaServiceId;
     readonly name: string;
     readonly url: string;
     readonly listingName: string | undefined;
@@ -925,18 +925,20 @@ export default class SubsonicService implements PersonalMediaService {
     async lookup(
         artist: string,
         title: string,
-        limit = 10,
+        limit = 50,
         timeout?: number
     ): Promise<readonly MediaItem[]> {
         if (!artist || !title) {
             return [];
         }
+        // Bandcamp's Subsonic API currently not working with artist searches.
+        const query = this.id === 'bandcamp' ? title : `${artist} ${title}`;
         const options: Partial<PagerConfig> = {pageSize: limit, maxSize: limit, passive: true};
         const pager = new SubsonicPager<MediaItem>(
             this,
             ItemType.Media,
             async (offset: number, count: number): Promise<Page<Subsonic.Song>> => {
-                const items = await this.api.searchSongs(`${artist} ${title}`, offset, count);
+                const items = await this.api.searchSongs(query, offset, count);
                 return {items};
             },
             options

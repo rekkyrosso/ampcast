@@ -11,7 +11,7 @@ import lastfmApi from 'services/lastfm/lastfmApi';
 import listenbrainzApi from 'services/listenbrainz/listenbrainzApi';
 import mixcloudApi from 'services/mixcloud/mixcloudApi';
 import musicbrainzApi from 'services/musicbrainz/musicbrainzApi';
-import soundcloudApi from 'services/soundcloud/soundcloudApi';
+import {getMediaItemFromSoundCloudUrl} from 'services/soundcloud/soundcloudEmbed';
 import theaudiodb from 'services/theaudiodb';
 import youtubeApi from 'services/youtube/youtubeApi';
 import {createMediaItemFromStream} from './music-metadata-js';
@@ -251,7 +251,7 @@ export async function createMediaItemFromUrl(
     if (hostname.includes('mixcloud.com')) {
         return mixcloudApi.getMediaItem(url);
     } else if (hostname.includes('soundcloud.com')) {
-        return soundcloudApi.getMediaItemFromUrl(url);
+        return getMediaItemFromSoundCloudUrl(url);
     } else if (/youtu\.?be/.test(hostname)) {
         return youtubeApi.getMediaItem(url);
     } else {

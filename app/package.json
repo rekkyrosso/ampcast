@@ -5,6 +5,7 @@
     "version": "0.10.1",
     "description": "Ampcast music player",
     "homepage": "https://ampcast.app",
+    "license": "GPL-3.0",
     "repository": {
         "type": "git",
         "url": "git+https://github.com/rekkyrosso/ampcast.git"
@@ -15,7 +16,6 @@
     },
     "type": "module",
     "main": "./src/main.js",
-    "license": "GPL-3.0",
     "scripts": {
         "start": "electron .",
         "build:mac": "electron-builder -- -mac",

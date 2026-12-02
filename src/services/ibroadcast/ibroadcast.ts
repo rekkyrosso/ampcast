@@ -180,10 +180,11 @@ function getMediaObject<T extends MediaObject>(src: string): Promise<T> {
 function getPlayableUrl(item: MediaItem): string {
     const {token, userId, bitRate} = ibroadcastSettings;
     if (token && userId) {
+        const YEAR = 31_536_000;
         const id = getIdFromSrc(item);
         const fileName = (item.fileName || '').replace('128', bitRate);
         const params = new URLSearchParams({
-            Expires: String(Math.floor(Date.now() / 1000)),
+            Expires: String(Math.floor(Date.now() / 1000) + YEAR),
             Signature: token.access_token,
             file_id: String(id),
             user_id: userId,

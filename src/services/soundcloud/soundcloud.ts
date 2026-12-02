@@ -13,6 +13,7 @@ import PublicMediaService from 'types/PublicMediaService';
 import ServiceType from 'types/ServiceType';
 import {getMediaObjectId} from 'utils';
 import {createRadioStation} from 'services/mediaServices/mediaSources';
+import fetchFirstPage from 'services/pagers/fetchFirstPage';
 import SimpleMediaPager from 'services/pagers/SimpleMediaPager';
 import SimplePager from 'services/pagers/SimplePager';
 import SoundCloudPager from './SoundCloudPager';
@@ -87,6 +88,7 @@ const soundcloud: PublicMediaService = {
     getMediaObject,
     getPlayableUrl,
     getPlaybackData,
+    lookup,
     store,
     observeConnecting,
     observeConnectionLogging,
@@ -253,13 +255,22 @@ async function editPlaylist(playlist: MediaPlaylist): Promise<MediaPlaylist> {
 }
 
 async function getMediaObject<T extends MediaObject>(src: string): Promise<T> {
-    const [, type, id] = src.split(':');
-    let params = '';
-    if (type === 'playlists') {
-        params = '?show_tracks=false';
+    const [, type, ...rest] = src.split(':');
+    const id = rest.join(':');
+    if (src.startsWith('http') || type === 'url') {
+        const url = type === 'url' ? id : src;
+        const item = await soundcloudApi.get<SoundCloud.MediaObject>(
+            `/resolve?url=${encodeURIComponent(url)}`
+        );
+        return createMediaObject(item);
+    } else {
+        let params = '';
+        if (type === 'playlists') {
+            params = '?show_tracks=false';
+        }
+        const item = await soundcloudApi.get<SoundCloud.MediaObject>(`/${type}/${id}${params}`);
+        return createMediaObject(item);
     }
-    const item = await soundcloudApi.get<SoundCloud.MediaObject>(`/${type}/${id}${params}`);
-    return createMediaObject(item);
 }
 
 function getPlayableUrl(item: MediaItem): string {
@@ -268,6 +279,24 @@ function getPlayableUrl(item: MediaItem): string {
 
 async function getPlaybackData(item: MediaItem): Promise<PlaybackData> {
     return soundcloudApi.getPlaybackData(item);
+}
+
+async function lookup(
+    artist: string,
+    title: string,
+    limit = 20,
+    timeout?: number
+): Promise<readonly MediaItem[]> {
+    if (!artist || !title) {
+        return [];
+    }
+    const q = `${title} ${artist}`;
+    const pager = new SoundCloudPager<MediaItem>(`/tracks?q=${q}&access=playable,preview`, {
+        pageSize: limit,
+        maxSize: limit,
+        passive: true,
+    });
+    return fetchFirstPage(pager, {timeout});
 }
 
 async function store(item: MediaObject, inLibrary: boolean): Promise<void> {

@@ -9,7 +9,6 @@ import soundcloudSettings from './soundcloudSettings';
 const logger = new Logger('soundcloudAuth');
 
 let code_challenge: string;
-let refreshTokenTimerId = 0;
 
 const accessToken$ = new BehaviorSubject('');
 const connecting$ = new BehaviorSubject(false);
@@ -187,7 +186,7 @@ async function exchangeToken(token: string): Promise<SoundCloud.Token> {
     return tokenResponse;
 }
 
-export async function refreshToken(): Promise<string> {
+export async function refreshToken(): Promise<SoundCloud.Token> {
     logger.log('refreshToken');
     const token = soundcloudSettings.token;
     const refresh_token = token?.refresh_token;
@@ -212,7 +211,7 @@ export async function refreshToken(): Promise<string> {
         }
         const token = await response.json();
         await storeAccessToken(token);
-        return token.access_token;
+        return token;
     } else {
         await clearAccessToken();
         throw Error(`No 'refresh_token'`);
@@ -227,13 +226,10 @@ async function revokeAccessToken(): Promise<void> {
 
 async function storeAccessToken(token: SoundCloud.Token): Promise<void> {
     try {
-        clearTimeout(refreshTokenTimerId);
+        soundcloudSettings.tokenExpiresAt = Date.now() + token.expires_in * 1000;
         soundcloudSettings.token = token;
-        await nextAccessToken(token.access_token);
-        refreshTokenTimerId = setTimeout(
-            () => refreshToken(),
-            Math.max(token.expires_in - 60, 10) * 1000
-        ) as any;
+        await checkConnection();
+        accessToken$.next(token.access_token);
     } catch (err) {
         logger.error(err);
         connectionLogging$.next(`Failed to connect: '${getReadableErrorMessage(err)}'`);
@@ -241,13 +237,8 @@ async function storeAccessToken(token: SoundCloud.Token): Promise<void> {
     }
 }
 
-async function nextAccessToken(access_token: string): Promise<void> {
-    await checkConnection();
-    accessToken$.next(access_token);
-}
-
 async function clearAccessToken(): Promise<void> {
-    clearTimeout(refreshTokenTimerId);
+    soundcloudSettings.tokenExpiresAt = 0;
     soundcloudSettings.token = null;
     await createCodeVerifier();
     accessToken$.next('');

@@ -30,7 +30,6 @@ module.exports = (args) => {
         rimrafSync(wwwDir);
     } else {
         rimrafSync(`${wwwDir}/v${packageJson.version}`);
-        rimrafSync(`${wwwDir}/_worker.js`);
         rimrafSync(`${wwwDir}/service-worker-v2.js`);
     }
 
@@ -220,21 +219,9 @@ module.exports = (args) => {
                       ],
                   }),
             ,
-            target === 'pwa' && !__dev__
-                ? new CopyPlugin({
-                      patterns: [
-                          {
-                              from: './src/_worker.js',
-                              to: wwwDir,
-                          },
-                      ],
-                  })
-                : undefined,
-            ,
         ],
         resolve: {
             alias: {
-                assets: resolve(__dirname, 'src/assets/'),
                 components: resolve(__dirname, 'src/components/'),
                 hooks: resolve(__dirname, 'src/hooks/'),
                 services: resolve(__dirname, 'src/services/'),

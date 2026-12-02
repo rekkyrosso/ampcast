@@ -1,25 +1,13 @@
-export default {
-    async fetch(request, env) {
-        const url = new URL(request.url);
-        if (url.pathname.startsWith('/soundcloud/oauth/token')) {
-            return handleSoundCloudAuthToken(request, env);
-        }
-        return env.ASSETS.fetch(request);
-    },
-};
-
-async function handleSoundCloudAuthToken(request, env) {
+export async function onRequestPost({request, env}) {
     try {
-        const url = new URL(request.url);
         const text = await request.text();
         const params = new URLSearchParams(`?${text}`);
         const client_id = params.get('client_id');
         const client_secret = env.SOUNDCLOUD_CLIENT_SECRET;
         if (env.SOUNDCLOUD_CLIENT_ID === client_id && client_secret) {
             params.set('client_secret', client_secret);
-            const pathname = url.pathname.replace('/soundcloud', '');
-            const response = await fetch(`https://secure.soundcloud.com${pathname}`, {
-                method: request.method,
+            const response = await fetch(`https://secure.soundcloud.com/oauth/token`, {
+                method: 'POST',
                 headers: {
                     Accept: 'application/json;charset=utf-8',
                     'Content-Type': 'application/x-www-form-urlencoded;charset=utf-8',
@@ -35,8 +23,8 @@ async function handleSoundCloudAuthToken(request, env) {
         } else {
             return textResponse('Forbidden', 403);
         }
-    } catch {
-        return textResponse('Internal server error', 500);
+    } catch (err) {
+        return textResponse('Internal server error', 500, err.message || String(err));
     }
 }
 

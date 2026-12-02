@@ -3,6 +3,7 @@
     "version": "0.10.1",
     "description": "Ampcast music player",
     "homepage": "https://ampcast.app",
+    "license": "GPL-3.0",
     "author": {
         "name": "rekkyrosso",
         "email": "rekkyrosso@gmail.com"
@@ -19,7 +20,6 @@
         "start:docker": "node server.js --host 0.0.0.0",
         "stats": "webpack --profile --json > stats.json"
     },
-    "license": "GPL-3.0",
     "dependencies": {
         "@ctrl/tinycolor": "^4.0.1",
         "audiomotion-analyzer": "^4.0.0",

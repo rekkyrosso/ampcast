@@ -15,7 +15,6 @@ import {
     isPlayableSrc,
 } from 'services/mediaServices';
 import {bestOf, getArtistAndTitle, findMatches, removeFeaturedArtists} from 'services/metadata';
-import soundcloudApi from 'services/soundcloud/soundcloudApi';
 import theaudiodb from 'services/theaudiodb';
 import youtubeApi from 'services/youtube/youtubeApi';
 import {
@@ -215,11 +214,6 @@ class Lookup {
             const src = linkedItem.src;
             const [serviceId, , id] = src.split(':');
             switch (serviceId) {
-                case 'soundcloud': {
-                    const track = await soundcloudApi.getMediaItemFromUrl(linkedItem.externalUrl!);
-                    return bestOf(track, linkedItem);
-                }
-
                 case 'youtube': {
                     linkedItem = {...linkedItem, mediaType: MediaType.Video};
                     const video = await youtubeApi.getMediaItem(id);

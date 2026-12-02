@@ -1,0 +1,15 @@
+{
+    "name": "ampcast-pwa",
+    "version": "0.10.1",
+    "description": "Ampcast music player",
+    "homepage": "https://ampcast.app",
+    "license": "GPL-3.0",
+    "scripts": {
+        "deploy:app": "node pre-deploy.js --project ampcast-app && wrangler pages deploy",
+        "deploy:dev": "node pre-deploy.js --project ampcast-dev && wrangler pages deploy"
+    },
+    "dependencies": {
+        "rimraf": "^6.1.4",
+        "wrangler": "^4.169.1"
+    }
+}

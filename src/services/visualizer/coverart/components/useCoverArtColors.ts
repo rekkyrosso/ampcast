@@ -38,7 +38,8 @@ export default function useCoverArtColors(coverArtUrl: string): CovertArtColors 
 
     useEffect(() => {
         setCoverArtColors(defaultColors);
-        if (!validateUrl(coverArtUrl)) {
+        const imageUrl = tweakUrl(coverArtUrl);
+        if (!validateUrl(imageUrl)) {
             return;
         }
         const controller = new AbortController();
@@ -76,7 +77,7 @@ export default function useCoverArtColors(coverArtUrl: string): CovertArtColors 
         };
 
         img.crossOrigin = 'anonymous';
-        img.src = tweakUrl(coverArtUrl);
+        img.src = imageUrl;
 
         if (img.complete) {
             onload(img);
@@ -86,11 +87,11 @@ export default function useCoverArtColors(coverArtUrl: string): CovertArtColors 
                 const img = new Image();
                 img.crossOrigin = 'anonymous';
 
-                if (canProxy()) {
-                    img.src = getProxyUrl('image', coverArtUrl);
+                if (canProxy() && !imageUrl.startsWith(location.origin)) {
+                    img.src = getProxyUrl('image', imageUrl);
                 } else {
                     // Try again but break the cache.
-                    img.src = `${coverArtUrl}${coverArtUrl.includes('?') ? '&' : '?'}retry-ts=${Date.now()}`;
+                    img.src = `${imageUrl}${imageUrl.includes('?') ? '&' : '?'}retry-ts=${Date.now()}`;
                 }
 
                 if (img.complete) {
@@ -296,6 +297,9 @@ function tweakUrl(src: string): string {
     // This will bust the cache and return the same resource.
     // This fixes Plex errors re-fetching an image.
     try {
+        if (src.startsWith('/')) {
+            src = `${location.origin}${src}`;
+        }
         const url = new URL(src);
         const [[key, value = ''] = []] = [...url.searchParams];
         if (key) {
@@ -303,9 +307,8 @@ function tweakUrl(src: string): string {
             url.searchParams.append(key, value);
         }
         return String(url);
-    } catch (err) {
-        console.error(err);
-        return src;
+    } catch {
+        return '';
     }
 }
 
