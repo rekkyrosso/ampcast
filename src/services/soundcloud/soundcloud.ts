@@ -229,7 +229,9 @@ function createRelatedItemsPager<T extends MediaObject>(item: T): Pager<T> | und
     switch (item.itemType) {
         case ItemType.Artist:
         case ItemType.Media:
-            return new SoundCloudPager(`/${type}/${item.src}/related?access=playable,preview`);
+            return new SoundCloudPager(
+                `/${type}/${item.src}/related?access=playable,preview,blocked`
+            );
     }
 }
 
@@ -291,7 +293,7 @@ async function lookup(
         return [];
     }
     const q = `${title} ${artist}`;
-    const pager = new SoundCloudPager<MediaItem>(`/tracks?q=${q}&access=playable,preview`, {
+    const pager = new SoundCloudPager<MediaItem>(`/tracks?q=${q}&access=playable,preview,blocked`, {
         pageSize: limit,
         maxSize: limit,
         passive: true,

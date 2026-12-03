@@ -129,7 +129,7 @@ async function handleBundleJs(res, path) {
         'LASTFM_API_KEY',
         'SOUNDCLOUD_CLIENT_ID',
         'SPOTIFY_CLIENT_ID',
-        'TIDAL_CLIENT_ID',
+        'DISABLED_SERVICES',
         'ENABLED_SERVICES',
         'STARTUP_SERVICES',
     ].forEach((key) => {

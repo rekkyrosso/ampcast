@@ -3,7 +3,6 @@ import MediaServiceId, {PersonalMediaServiceId} from './MediaServiceId';
 import PersonalMediaService from './PersonalMediaService';
 
 export default interface BuildConfig {
-    readonly enabledServices: readonly string[];
     getServerHost(service: PersonalMediaService): string;
     getServerHost(serviceId: PersonalMediaServiceId): string;
     hasProxyLogin(service: PersonalMediaService): boolean;

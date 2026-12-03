@@ -1,0 +1,41 @@
+name: Deploy ampcast.app
+permissions: write-all
+
+on: workflow_dispatch
+
+jobs:
+  deploy:
+    name: Deploy ampcast.app
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    env:
+      APPLE_MUSIC_DEV_TOKEN: ${{secrets.AM_DEV_TOKEN}}
+      IBROADCAST_CLIENT_ID: ${{secrets.IBROADCAST_CLIENT_ID_AMPCAST_APP}}
+      SOUNDCLOUD_CLIENT_ID: ${{secrets.SOUNDCLOUD_CLIENT_ID}}
+      SPOTIFY_CLIENT_ID: ${{secrets.SPOTIFY_CLIENT_ID}}
+      DISABLED_SERVICES: "bandcamp,youtube"
+      SINGLE_STREAMING_SERVICE: true,
+      CLOUDFLARE_ACCOUNT_ID: ${{secrets.CLOUDFLARE_ACCOUNT_ID}}
+      CLOUDFLARE_API_TOKEN: ${{secrets.CLOUDFLARE_API_TOKEN}}
+      GH_TOKEN: ${{secrets.GITHUB_TOKEN}}
+
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24.x"
+
+      - name: Install web view dependencies
+        run: npm install
+
+      - name: Build web view
+        run: npm run build:pwa
+
+      - name: Install wrangler
+        working-directory: ./pwa
+        run: npm install
+
+      - name: Deploy to CloudFlare
+        working-directory: ./pwa
+        run: npm run deploy:app

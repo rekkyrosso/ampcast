@@ -283,7 +283,7 @@ function createSearch<T extends MediaObject>(
                 let href = '';
                 switch (id) {
                     case 'tracks':
-                        href = `/tracks?q=${q}&access=playable,preview`;
+                        href = `/tracks?q=${q}&access=playable,preview,blocked`;
                         break;
 
                     case 'playlists':

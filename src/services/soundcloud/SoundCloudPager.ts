@@ -7,7 +7,6 @@ import {Logger, moveSubset} from 'utils';
 import {observePlaylistAdditions} from 'services/metadata';
 import SequentialPager from 'services/pagers/SequentialPager';
 import soundcloudApi from './soundcloudApi';
-import soundcloudSettings from './soundcloudSettings';
 import {createMediaObjects} from './soundcloudUtils';
 
 export interface SoundCloudPagerConfig<T extends MediaObject> extends PagerConfig<T> {
@@ -55,10 +54,8 @@ export class SoundCloudPlaylistItemsPager extends SoundCloudPager<MediaItem> {
     private trackUrns: string[] = []; // Urns in track order
 
     constructor(private readonly playlist: SoundCloud.Playlist) {
-        const isMyPlaylist = playlist.user_id === soundcloudSettings.userId;
-        const params = isMyPlaylist ? '?access=playable,preview,blocked' : '';
         super(
-            `/playlists/${playlist.urn}/tracks${params}`,
+            `/playlists/${playlist.urn}/tracks?access=playable,preview,blocked`,
             {
                 pageSize: 1000,
                 total: playlist.track_count,
@@ -116,6 +113,7 @@ export class SoundCloudPlaylistItemsPager extends SoundCloudPager<MediaItem> {
             );
             this.subscribeTo(
                 this.observeComplete().pipe(
+                    tap(() => (this.trackUrns = this.items.map((item) => item.src))),
                     switchMap(() => observePlaylistAdditions(this.playlist.urn)),
                     tap((items) => this._addItems(items))
                 ),

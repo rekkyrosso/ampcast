@@ -250,7 +250,10 @@ function createMediaPlaylist(
         isPinned: pinStore.isPinned(src),
         inLibrary: playlist.type.startsWith('library-') || undefined,
         apple: {catalogId},
-        items: {droppable: item.canEdit},
+        items: {
+            droppable: item.canEdit,
+            droppableTypes: ['text/uri-list', 'text/plain'],
+        },
         links: {
             self: true,
         },

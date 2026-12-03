@@ -10,10 +10,10 @@ declare const __ib_client_id__: string;
 declare const __lf_api_key__: string;
 declare const __sc_client_id__: string;
 declare const __sp_client_id__: string;
-declare const __td_client_id__: string;
 declare const __yt_client_id__: string;
 
 declare const __enabled_services__: string;
+declare const __disabled_services__: string;
 declare const __startup_services__: string;
 declare const __personal_media_servers__: string; // JSON config
 declare const __single_streaming_service__: boolean;

@@ -132,6 +132,7 @@ function createMediaPlaylist(
             ? {
                   deletable: true,
                   droppable: true,
+                  droppableTypes: ['text/x-spotify-tracks', 'text/uri-list'],
                   moveable: (trackCount || 0) <= SpotifyPlaylistItemsPager.MAX_SIZE_FOR_REORDER,
               }
             : undefined,

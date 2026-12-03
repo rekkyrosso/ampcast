@@ -57,8 +57,6 @@ function createMediaArtist(user: SoundCloud.User): MediaArtist {
 }
 
 function createUserTracksPager(user: SoundCloud.User): Pager<MediaItem> {
-    const isMe = user.id === soundcloudSettings.userId;
-    const params = isMe ? '?access=playable,preview,blocked' : '';
     return new WrappedPager(
         new SimpleMediaPager(async () => [
             createRadioStation({
@@ -67,7 +65,7 @@ function createUserTracksPager(user: SoundCloud.User): Pager<MediaItem> {
                 thumbnails: createThumbnails(user.avatar_url),
             }),
         ]),
-        new SoundCloudPager(`/users/${user.urn}/tracks${params}`, {
+        new SoundCloudPager(`/users/${user.urn}/tracks?access=playable,preview,blocked`, {
             total: user.track_count,
         })
     );
@@ -103,6 +101,7 @@ function createMediaPlaylist(playlist: SoundCloud.Playlist): MediaPlaylist {
             ? {
                   deletable: true,
                   droppable: true,
+                  droppableTypes: ['text/uri-list'],
                   moveable: true,
               }
             : undefined,
@@ -124,7 +123,7 @@ export function createMediaItemFromTrack(track: SoundCloud.Track): MediaItem {
         title: track.title,
         description: track.description ? getTextFromHtml(track.description) : undefined,
         artists: [track.metadata_artist || track.user.username],
-        duration: track.access === 'playable' ? track.duration / 1000 || 0 : 0,
+        duration: track.access === 'preview' ? 0 : track.duration / 1000 || 0,
         genres: track.genre ? [track.genre] : undefined,
         year: track.release_year || undefined,
         addedAt: new Date(track.created_at).valueOf() || undefined,
@@ -136,12 +135,11 @@ export function createMediaItemFromTrack(track: SoundCloud.Track): MediaItem {
         isrc: track.isrc || undefined,
         bpm: track.bpm,
         thumbnails: createThumbnails(track.artwork_url),
-        unplayable: track.access == 'blocked' || undefined,
         isBookmarked: isBookmarked(track.urn),
         owner: {
             name: track.user.username,
             url: track.user.permalink_url,
-            label: 'Profile'
+            label: 'Profile',
         },
         links: {
             self: true,
