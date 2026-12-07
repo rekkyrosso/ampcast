@@ -1,5 +1,6 @@
 import type {ExportedPlaylist} from 'services/localdb/playlists';
 import AudioSettings from './AudioSettings';
+import Bookmark from './Bookmark';
 import Listen from './Listen';
 import MediaItem from './MediaItem';
 import Preferences from './Preferences';
@@ -21,6 +22,7 @@ export default interface BackupFile {
             readonly localStorage: Record<string, string>;
         };
         readonly pins?: readonly Pin[];
+        readonly bookmarks?: readonly Bookmark[];
         readonly theme?: string;
         readonly userThemes?: readonly UserTheme[];
         readonly visualizerFavorites?: readonly VisualizerFavorite[];

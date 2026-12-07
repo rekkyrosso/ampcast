@@ -39,6 +39,11 @@ export default function useImportedSettings(backup: Backup): readonly BackupEntr
                 data: backup.pins,
             },
             {
+                key: 'bookmarks',
+                title: `Bookmarks (${(backup.bookmarks?.length || 0).toLocaleString()})`,
+                data: backup.bookmarks,
+            },
+            {
                 key: 'favoriteStations',
                 title: `My stations (${backup.favoriteStations?.length || 0})`,
                 data: backup.favoriteStations,

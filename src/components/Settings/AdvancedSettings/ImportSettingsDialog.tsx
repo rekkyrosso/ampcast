@@ -4,6 +4,7 @@ import BackupFile from 'types/BackupFile';
 import Listen from 'types/Listen';
 import {Logger} from 'utils';
 import {audioSettings} from 'services/audio';
+import {addBookmarks} from 'services/localdb/bookmarks';
 import {addListens} from 'services/localdb/listens';
 import playlists from 'services/localdb/playlists';
 import pinStore from 'services/pins/pinStore';
@@ -82,6 +83,9 @@ export default function ImportSettingsDialog({backup, ...props}: ImportSettingsD
             }
             if (backup.pins?.length) {
                 await pinStore.addPins(backup.pins);
+            }
+            if (backup.bookmarks?.length) {
+                await addBookmarks(backup.bookmarks);
             }
             if (backup.favoriteStations?.length) {
                 await stationStore.addFavorite(backup.favoriteStations);

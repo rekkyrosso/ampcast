@@ -11,6 +11,7 @@ import {
 import pinStore from 'services/pins/pinStore';
 import playlists from 'services/localdb/playlists';
 import preferences from 'services/preferences';
+import {getBookmarks} from 'services/localdb/bookmarks';
 import {getScrobbleSettingsKeys} from 'services/scrobbleSettings';
 import stationStore from 'services/internetRadio/stationStore';
 import themeStore from 'services/theme/themeStore';
@@ -28,6 +29,7 @@ export interface BackupEntry<K extends keyof Backup> {
 
 export default function useExportedSettings(): readonly BackupEntry<keyof Backup>[] {
     return useMemo(() => {
+        const bookmarks = getBookmarks();
         const pins: Backup['pins'] = pinStore.getPins();
         const favoriteStations: Backup['favoriteStations'] = stationStore.getFavorites();
         const userThemes: Backup['userThemes'] = themeStore.getUserThemes();
@@ -82,6 +84,12 @@ export default function useExportedSettings(): readonly BackupEntry<keyof Backup
                 title: `Pins (${pins.length})`,
                 defaultChecked: true,
                 data: pins,
+            },
+            {
+                key: 'bookmarks',
+                title: `Bookmarks (${bookmarks.length.toLocaleString()})`,
+                defaultChecked: true,
+                data: bookmarks,
             },
             {
                 key: 'favoriteStations',
