@@ -34,3 +34,7 @@ export class LyricsNotAvailableError extends MediaSourceError {
 export class OpenSubsonicRequiredError extends MediaSourceError {
     readonly message = 'OpenSubsonic server required';
 }
+
+export class LastFmProRequiredError extends MediaSourceError {
+    readonly message = 'The owner of this API key must have an active Pro subscription';
+}

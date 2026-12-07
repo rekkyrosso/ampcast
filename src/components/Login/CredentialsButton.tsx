@@ -9,7 +9,7 @@ export interface CredentialsButtonProps extends React.ButtonHTMLAttributes<HTMLB
 
 export default function CredentialsButton({
     service,
-    className = 'credentials-button',
+    className = '',
     children = 'Enter credentials…',
     ...props
 }: CredentialsButtonProps) {
@@ -19,7 +19,7 @@ export default function CredentialsButton({
 
     return (
         <p>
-            <Button {...props} className={className} onClick={handleClick}>
+            <Button {...props} className={`credentials-button ${className}`} onClick={handleClick}>
                 {children}
             </Button>
         </p>

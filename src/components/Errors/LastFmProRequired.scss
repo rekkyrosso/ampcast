@@ -1,0 +1,23 @@
+.lastfm-pro-required {
+    p + p {
+        margin-top: 1.5em;
+    }
+
+    .external-link {
+        text-decoration: underline;
+
+        .icon-link {
+            display: none;
+        }
+    }
+
+    .credentials-button {
+        font-family: var(--system-font-family);
+        white-space: normal;
+        cursor: pointer;
+    }
+
+    .error-message:has(+ &) {
+        display: none;
+    }
+}

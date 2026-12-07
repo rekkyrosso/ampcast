@@ -10,12 +10,12 @@ import MediaSource, {MediaMultiSource} from 'types/MediaSource';
 import Pager from 'types/Pager';
 import {uniq} from 'utils';
 import SimplePager from 'services/pagers/SimplePager';
+import {getDefaultLayout} from 'components/MediaList/layouts';
 import LastFmPager from './LastFmPager';
 import LastFmHistoryPager from './LastFmHistoryPager';
 import lastfmSettings from './lastfmSettings';
 import LastFmHistoryBrowser from './components/LastFmHistoryBrowser';
 import LastFmScrobblesBrowser from './components/LastFmScrobblesBrowser';
-import {getDefaultLayout} from 'components/MediaList/layouts';
 
 const serviceId: MediaServiceId = 'lastfm';
 
@@ -25,6 +25,7 @@ const lastfmHistory: MediaSource<MediaItem> = {
     icon: 'clock',
     itemType: ItemType.Media,
     Component: LastFmHistoryBrowser,
+    defaultHidden: true,
 
     search({startAt: to = 0}: {startAt?: number} = {}): Pager<MediaItem> {
         return new LastFmHistoryPager('listens', to ? {to} : undefined);
@@ -50,6 +51,7 @@ const lastfmLovedTracks: MediaSource<MediaItem> = {
     icon: 'heart',
     itemType: ItemType.Media,
     lockActionType: 'inLibrary',
+    defaultHidden: true,
 
     search(): Pager<MediaItem> {
         return new LastFmPager(
@@ -98,6 +100,7 @@ function createTopMultiSource<T extends MediaObject>(
         title,
         icon,
         searchable: false,
+        defaultHidden: true,
         sources: [
             createTopSource<T>(method, '7day', {
                 title: 'Week',

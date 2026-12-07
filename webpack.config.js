@@ -168,6 +168,7 @@ module.exports = (args) => {
                 __am_dev_token__: getEnv('APPLE_MUSIC_DEV_TOKEN'),
                 __ib_client_id__: getEnv('IBROADCAST_CLIENT_ID'),
                 __lf_api_key__: getEnv('LASTFM_API_KEY'),
+                __lf_api_secret__: getEnv('LASTFM_API_SECRET'),
                 __sc_client_id__: getEnv('SOUNDCLOUD_CLIENT_ID'),
                 __sp_client_id__: getEnv('SPOTIFY_CLIENT_ID'),
                 __yt_client_id__: getEnv('GOOGLE_CLIENT_ID'),

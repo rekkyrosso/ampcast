@@ -1,5 +1,6 @@
 import {EMPTY, debounceTime, filter, map, mergeMap, switchMap, takeUntil, timer} from 'rxjs';
 import Listen from 'types/Listen';
+import MediaItem from 'types/MediaItem';
 import {findScrobble, observeUnscrobbled, updateListens} from 'services/localdb/listens';
 import {observePlaybackEnd, observePlaybackStart} from 'services/mediaPlayback/playback';
 import fetchFirstPage from 'services/pagers/fetchFirstPage';
@@ -56,18 +57,21 @@ export function scrobble(): void {
             if (listens.length === 0) {
                 return;
             }
-            const latestTimestamp = Math.max(
-                ...listens.map((item) => item.endedAt || item.playedAt + item.duration)
-            );
-            const earliestTimestamp = Math.min(...listens.map((item) => item.playedAt));
-            const maxSize = LastFmHistoryPager.maxPageSize;
-            const params = {
-                from: earliestTimestamp - timeFuzziness,
-                to: latestTimestamp + timeFuzziness,
-                limit: maxSize,
-            };
-            const pager = new LastFmHistoryPager('listens', params, {maxSize});
-            const history = await fetchFirstPage(pager);
+            let history: readonly MediaItem[] = [];
+            if (lastfmApi.fullAccess) {
+                const latestTimestamp = Math.max(
+                    ...listens.map((item) => item.endedAt || item.playedAt + item.duration)
+                );
+                const earliestTimestamp = Math.min(...listens.map((item) => item.playedAt));
+                const maxSize = LastFmHistoryPager.maxPageSize;
+                const params = {
+                    from: earliestTimestamp - timeFuzziness,
+                    to: latestTimestamp + timeFuzziness,
+                    limit: maxSize,
+                };
+                const pager = new LastFmHistoryPager('listens', params, {maxSize});
+                history = await fetchFirstPage(pager);
+            }
             const scrobbledAt = Math.floor(Date.now() / 1000);
             const [unscrobbled, scrobbled] = partition(
                 listens,

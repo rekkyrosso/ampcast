@@ -1,36 +1,23 @@
 import type {Observable} from 'rxjs';
 import {BehaviorSubject} from 'rxjs';
-import {browser, LiteStorage, Logger} from 'utils';
-import ampcastElectron from 'services/ampcastElectron';
+import {browser, LiteStorage} from 'utils';
 import {sc_client_id} from 'services/mediaServices/buildConfig';
-
-const logger = new Logger('soundcloudSettings');
 
 export interface SoundCloudCredentials {
     readonly clientId: string;
-    readonly secret: string;
 }
 
 const authStorage = new LiteStorage('soundcloud/auth');
 const userStorage = new LiteStorage('soundcloud/user', 'memory');
-const credentials$ = new BehaviorSubject<SoundCloudCredentials>({clientId: '', secret: ''});
+const credentials$ = new BehaviorSubject<SoundCloudCredentials>({clientId: sc_client_id});
 
 const soundcloudSettings = {
     get authHost(): string {
-        return this.credentialsLocked
-            ? `${location.origin}/soundcloud`
-            : 'https://secure.soundcloud.com';
+        return `${location.origin}/soundcloud`;
     },
 
     get clientId(): string {
-        return sc_client_id || authStorage.getString('clientId');
-    },
-
-    set clientId(clientId: string) {
-        if (!this.credentialsLocked) {
-            authStorage.setString('clientId', clientId);
-            credentials$.next({...credentials$.value, clientId});
-        }
+        return sc_client_id;
     },
 
     get codeVerifier(): string {
@@ -42,7 +29,7 @@ const soundcloudSettings = {
     },
 
     get credentialsLocked(): boolean {
-        return !!sc_client_id;
+        return true;
     },
 
     get redirectUri(): string {
@@ -86,39 +73,11 @@ const soundcloudSettings = {
         return credentials$.value;
     },
 
-    async getSecret(): Promise<string> {
-        if (this.credentialsLocked) {
-            return '';
-        } else if (ampcastElectron) {
-            return ampcastElectron.getCredential('soundcloud/secret');
-        } else {
-            return authStorage.getSecret('secret');
-        }
-    },
-
-    async setSecret(secret: string): Promise<void> {
-        if (!this.credentialsLocked) {
-            if (ampcastElectron) {
-                await ampcastElectron.setCredential('soundcloud/secret', secret);
-            } else {
-                authStorage.setSecret('secret', secret);
-            }
-            credentials$.next({...credentials$.value, secret});
-        }
-    },
-
     clear(): void {
         authStorage.removeItem('token');
         authStorage.removeItem('tokenExpiresAt');
         userStorage.clear();
     },
 };
-
-soundcloudSettings
-    .getSecret()
-    .then(
-        (secret) => credentials$.next({clientId: soundcloudSettings.clientId, secret}),
-        logger.error
-    );
 
 export default soundcloudSettings;

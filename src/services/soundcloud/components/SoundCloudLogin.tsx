@@ -7,15 +7,14 @@ import CredentialsRequired from 'components/Login/CredentialsRequired';
 import ExternalLink from 'components/ExternalLink';
 import LoginButton from 'components/Login/LoginButton';
 import ServiceLink from 'components/Login/ServiceLink';
-import soundcloudSettings from '../soundcloudSettings';
 import useCredentials from './useCredentials';
 
 export default function SoundCloudLogin({service: soundcloud}: LoginProps) {
-    const {clientId, secret} = useCredentials();
+    const {clientId} = useCredentials();
 
     return (
         <>
-            {clientId && (soundcloudSettings.credentialsLocked || secret) ? (
+            {clientId ? (
                 <>
                     <LoginNotRequired />
                     <LoginButton service={soundcloud} />

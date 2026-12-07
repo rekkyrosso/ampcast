@@ -6,7 +6,6 @@ import CredentialsRequired from 'components/Login/CredentialsRequired';
 import LoginButton from 'components/Login/LoginButton';
 import LoginRequired from 'components/Login/LoginRequired';
 import ServiceLink from 'components/Login/ServiceLink';
-import lastfmSettings from '../lastfmSettings';
 import useCredentials from './useCredentials';
 
 export default function LastFmLogin({service: lastfm}: LoginProps) {
@@ -14,7 +13,7 @@ export default function LastFmLogin({service: lastfm}: LoginProps) {
 
     return (
         <>
-            {apiKey && (lastfmSettings.credentialsLocked || secret) ? (
+            {apiKey && secret ? (
                 <>
                     <LoginRequired service={lastfm} />
                     <LoginButton service={lastfm} />

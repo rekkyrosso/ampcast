@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react';
-import {defer, tap} from 'rxjs';
+import {defer, mergeMap, tap} from 'rxjs';
 import MediaItem from 'types/MediaItem';
 import listenbrainzApi from 'services/listenbrainz/listenbrainzApi';
 
@@ -10,8 +10,11 @@ export default function usePlaylistItems<T extends MediaItem>(items: readonly T[
     useEffect(() => {
         const newSrcs = items.map((item) => item.src).join('|');
         if (newSrcs !== currentSrcs) {
-            const subscription = defer(() => listenbrainzApi.addMetadata(items))
-                .pipe(tap(() => setCurrentSrcs(newSrcs)))
+            const subscription = defer(() => Promise.resolve())
+                .pipe(
+                    tap(() => setCurrentSrcs(newSrcs)),
+                    mergeMap(() => listenbrainzApi.addMetadata(items))
+                )
                 .subscribe(setCurrentItems);
             return () => subscription.unsubscribe();
         }

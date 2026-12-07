@@ -127,6 +127,7 @@ async function handleBundleJs(res, path) {
         'GOOGLE_CLIENT_ID',
         'IBROADCAST_CLIENT_ID',
         'LASTFM_API_KEY',
+        'LASTFM_API_SECRET',
         'SOUNDCLOUD_CLIENT_ID',
         'SPOTIFY_CLIENT_ID',
         'DISABLED_SERVICES',

@@ -1,4 +1,3 @@
-const md5 = require('md5');
 const httpProxy = require('http-proxy');
 const consumers = require('stream/consumers');
 const proxy = httpProxy.createProxyServer({});
@@ -7,8 +6,6 @@ async function router(req, res, defaultHandler) {
     try {
         if (req.url.startsWith('/bandcamp/api')) {
             proxyBandcamp(req, res);
-        } else if (req.url.startsWith('/lastfm/sign')) {
-            handleLastFmSign(req, res);
         } else if (req.url.startsWith('/soundcloud/oauth/token')) {
             await handleSoundCloudAuth(req, res);
         } else if (req.url.startsWith('/image') || req.url.startsWith('/stream')) {
@@ -18,18 +15,6 @@ async function router(req, res, defaultHandler) {
         }
     } catch (err) {
         handleError(req, res, err);
-    }
-}
-
-function handleLastFmSign(req, res) {
-    const url = new URL(`http://abc.xyz${req.url}`);
-    const api_key = url.searchParams.get('api_key');
-    const api_secret = getEnv('LASTFM_API_SECRET');
-    if (getEnv('LASTFM_API_KEY') === api_key && api_secret) {
-        const text = url.searchParams.get('text');
-        textResponse(req, res, 200, md5(text + api_secret));
-    } else {
-        textResponse(req, res, 403, 'Forbidden');
     }
 }
 

@@ -161,7 +161,6 @@ async function generateCodeChallenge(codeVerifier: string): Promise<string> {
 }
 
 async function exchangeToken(token: string): Promise<SoundCloud.Token> {
-    const secret = await soundcloudSettings.getSecret();
     const response = await fetch(`${soundcloudSettings.authHost}/oauth/token`, {
         method: 'POST',
         headers: {
@@ -170,7 +169,6 @@ async function exchangeToken(token: string): Promise<SoundCloud.Token> {
         },
         body: new URLSearchParams({
             client_id: soundcloudSettings.clientId,
-            client_secret: secret,
             grant_type: 'authorization_code',
             code: token,
             redirect_uri: soundcloudSettings.redirectUri,
@@ -191,7 +189,6 @@ export async function refreshToken(): Promise<SoundCloud.Token> {
     const token = soundcloudSettings.token;
     const refresh_token = token?.refresh_token;
     if (refresh_token) {
-        const secret = await soundcloudSettings.getSecret();
         const response = await fetch(`${soundcloudSettings.authHost}/oauth/token`, {
             method: 'POST',
             headers: {
@@ -200,7 +197,6 @@ export async function refreshToken(): Promise<SoundCloud.Token> {
             },
             body: new URLSearchParams({
                 client_id: soundcloudSettings.clientId,
-                client_secret: secret,
                 grant_type: 'refresh_token',
                 refresh_token,
             }),

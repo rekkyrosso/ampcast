@@ -13,6 +13,7 @@ export default function YouTubeCredentials({service: youtube}: MediaServiceCrede
     const credentials = useCredentials();
     const [clientId, setClientId] = useState(credentials.clientId);
     const authorizedOrigin = location.origin;
+    const locked = youtube.credentialsLocked;
 
     const handleSubmit = useCallback(async () => {
         if (clientId !== youtubeSettings.clientId) {
@@ -29,7 +30,7 @@ export default function YouTubeCredentials({service: youtube}: MediaServiceCrede
             <fieldset>
                 <legend>Your App</legend>
                 <CredentialsInput
-                    locked={youtube.credentialsLocked}
+                    locked={locked}
                     label="OAuth Client ID"
                     name="youtube-client-id"
                     defaultValue={clientId}
@@ -37,25 +38,27 @@ export default function YouTubeCredentials({service: youtube}: MediaServiceCrede
                     autoFocus
                 />
             </fieldset>
-            <fieldset className="credentials-requirements note">
-                <legend>Requirements</legend>
-                <dl className="requirements">
-                    <dt>Authorized JavaScript origin:</dt>
-                    <dd className="credentials-callback">
-                        <input type="text" value={authorizedOrigin} readOnly />
-                        <CopyButton onClick={() => copyToClipboard(authorizedOrigin)} />
-                    </dd>
-                    <dt>Selected APIs:</dt>
-                    <dd>
-                        <ul>
-                            <li>
-                                <input type="checkbox" id={`${id}-api`} checked readOnly />
-                                <label htmlFor={`${id}-api`}>YouTube Data API v3</label>
-                            </li>
-                        </ul>
-                    </dd>
-                </dl>
-            </fieldset>
+            {locked ? null : (
+                <fieldset className="credentials-requirements note">
+                    <legend>Requirements</legend>
+                    <dl className="requirements">
+                        <dt>Authorized JavaScript origin:</dt>
+                        <dd className="credentials-callback">
+                            <input type="text" value={authorizedOrigin} readOnly />
+                            <CopyButton onClick={() => copyToClipboard(authorizedOrigin)} />
+                        </dd>
+                        <dt>Selected APIs:</dt>
+                        <dd>
+                            <ul>
+                                <li>
+                                    <input type="checkbox" id={`${id}-api`} checked readOnly />
+                                    <label htmlFor={`${id}-api`}>YouTube Data API v3</label>
+                                </li>
+                            </ul>
+                        </dd>
+                    </dl>
+                </fieldset>
+            )}
             <DialogButtons />
         </form>
     );

@@ -10,6 +10,7 @@ export default function AppleCredentials({service: apple}: MediaServiceCredentia
     const id = useId();
     const credentials = useCredentials();
     const [devToken, setDevToken] = useState(credentials.devToken);
+    const locked = apple.credentialsLocked;
 
     const handleSubmit = useCallback(async () => {
         if (devToken !== appleSettings.devToken) {
@@ -26,7 +27,7 @@ export default function AppleCredentials({service: apple}: MediaServiceCredentia
             <fieldset>
                 <legend>Your App</legend>
                 <CredentialsInput
-                    locked={apple.credentialsLocked}
+                    locked={locked}
                     label="Developer Token"
                     name="apple-dev-token"
                     defaultValue={devToken}
@@ -35,20 +36,22 @@ export default function AppleCredentials({service: apple}: MediaServiceCredentia
                     secret
                 />
             </fieldset>
-            <fieldset className="credentials-requirements note">
-                <legend>Requirements</legend>
-                <dl className="requirements">
-                    <dt>Enabled Services:</dt>
-                    <dd>
-                        <ul>
-                            <li>
-                                <input type="checkbox" id={`${id}-api1`} checked readOnly />
-                                <label htmlFor={`${id}-api1`}>Media Services (MusicKit)</label>
-                            </li>
-                        </ul>
-                    </dd>
-                </dl>
-            </fieldset>
+            {locked ? null : (
+                <fieldset className="credentials-requirements note">
+                    <legend>Requirements</legend>
+                    <dl className="requirements">
+                        <dt>Enabled Services:</dt>
+                        <dd>
+                            <ul>
+                                <li>
+                                    <input type="checkbox" id={`${id}-api1`} checked readOnly />
+                                    <label htmlFor={`${id}-api1`}>Media Services (MusicKit)</label>
+                                </li>
+                            </ul>
+                        </dd>
+                    </dl>
+                </fieldset>
+            )}
             <DialogButtons />
         </form>
     );

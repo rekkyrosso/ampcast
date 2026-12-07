@@ -30,7 +30,7 @@ export default function LastFmScrobblesBrowser({
         <ScrobblesBrowser
             service={lastfm}
             source={scrobbles}
-            title={total == null ? '' : `${total.toLocaleString()} scrobbles`}
+            title={total == null ? undefined : `${total.toLocaleString()} scrobbles`}
             pager={pager}
         />
     );

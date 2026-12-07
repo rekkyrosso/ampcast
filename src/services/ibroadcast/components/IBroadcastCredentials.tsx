@@ -38,16 +38,18 @@ export default function IBroadcastCredentials({service: ibroadcast}: MediaServic
                     autoFocus
                 />
             </fieldset>
-            <fieldset className="credentials-requirements note">
-                <legend>Requirements</legend>
-                <dl className="requirements">
-                    <dt>Redirect URI:</dt>
-                    <dd className="credentials-callback">
-                        <input type="text" value={redirectUri} readOnly />
-                        <CopyButton onClick={() => copyToClipboard(redirectUri)} />
-                    </dd>
-                </dl>
-            </fieldset>
+            {locked ? null : (
+                <fieldset className="credentials-requirements note">
+                    <legend>Requirements</legend>
+                    <dl className="requirements">
+                        <dt>Redirect URI:</dt>
+                        <dd className="credentials-callback">
+                            <input type="text" value={redirectUri} readOnly />
+                            <CopyButton onClick={() => copyToClipboard(redirectUri)} />
+                        </dd>
+                    </dl>
+                </fieldset>
+            )}
             <DialogButtons />
         </form>
     );

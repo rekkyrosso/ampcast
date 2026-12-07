@@ -1,7 +1,8 @@
 import React from 'react';
-import {MusicCatalogRequiredError, NoInternetError} from 'services/errors';
+import {LastFmProRequiredError, MusicCatalogRequiredError, NoInternetError} from 'services/errors';
 import MediaServiceLabel from 'components/MediaSources/MediaServiceLabel';
 import {ErrorBoxProps} from './ErrorBox';
+import LastFmProRequired from './LastFmProRequired';
 import MusicCatalogRequired from './MusicCatalogRequired';
 
 type HandledErrorProps = ErrorBoxProps & {
@@ -18,7 +19,7 @@ export default function HandledError({error, service, children}: HandledErrorPro
             ) : null}
             <div className="error-report">
                 <div className="note">
-                    <p>{error?.message || String(error)}</p>
+                    <p className="error-message">{error?.message || String(error)}</p>
                     <HandleError error={error} />
                 </div>
             </div>
@@ -28,7 +29,9 @@ export default function HandledError({error, service, children}: HandledErrorPro
 }
 
 function HandleError({error}: {error: Error}) {
-    if (error instanceof MusicCatalogRequiredError) {
+    if (error instanceof LastFmProRequiredError) {
+        return <LastFmProRequired />;
+    } else if (error instanceof MusicCatalogRequiredError) {
         return <MusicCatalogRequired error={error} />;
     } else {
         return null;

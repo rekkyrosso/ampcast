@@ -28,6 +28,7 @@ Object.assign(bandcamp as any, {
     disableTopTracks: true,
     canRate: () => false,
     canStore: () => false,
+    getLyrics: undefined,
     sources: bandcamp.sources?.filter((source) => allowedSources.includes(source.id)),
     // Currently only adding/deleting single items is allowed.
     addToPlaylist: undefined,

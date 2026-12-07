@@ -30,7 +30,7 @@ export default function ListenBrainzScrobblesBrowser({
         <ScrobblesBrowser
             service={listenbrainz}
             source={scrobbles}
-            title={total == null ? '' : `${total.toLocaleString()} listens`}
+            title={total == null ? undefined : `${total.toLocaleString()} listens`}
             pager={pager}
         />
     );

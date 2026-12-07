@@ -1,6 +1,5 @@
 import type {Observable} from 'rxjs';
 import {BehaviorSubject, Subject, distinctUntilChanged, filter, mergeMap} from 'rxjs';
-import {nanoid} from 'nanoid';
 import {Logger, openLoginPopup} from 'utils';
 import {getReadableErrorMessage} from 'services/errors';
 import lastfmApi from './lastfmApi';
@@ -71,7 +70,7 @@ export async function reconnect(): Promise<void> {
     }
 }
 
-async function obtainAccessToken(): Promise<string> {
+async function obtainAccessToken(api_key: string): Promise<string> {
     return new Promise((resolve, reject) => {
         const lastfmApiAuth = `https://www.last.fm/api/auth`;
         const callback = `${location.origin}/auth/lastfm/callback/`;
@@ -102,7 +101,7 @@ async function obtainAccessToken(): Promise<string> {
         window.addEventListener('message', receiveMessage, false);
 
         authWindow = openLoginPopup(
-            `${lastfmApiAuth}?state=${nanoid(128)}&cb=${callback}&api_key=${lastfmSettings.apiKey}`,
+            `${lastfmApiAuth}?cb=${callback}&api_key=${api_key}`,
             'last.fm'
         );
 
@@ -116,8 +115,8 @@ async function obtainAccessToken(): Promise<string> {
 }
 
 async function obtainSessionKey(): Promise<string> {
-    const token = await obtainAccessToken();
-    const api_key = lastfmSettings.apiKey;
+    const api_key = await lastfmSettings.getApiKey();
+    const token = await obtainAccessToken(api_key);
     const method = 'auth.getSession';
     const params = {api_key, token, method};
     const api_sig = await lastfmApi.getSignature(params);
@@ -143,12 +142,17 @@ observeSessionKey()
 async function checkConnection(): Promise<boolean> {
     try {
         await lastfmApi.getUserInfo();
+        lastfmSettings.fullAccess = true;
         return true;
     } catch (err: any) {
-        if (err.status === 401) {
+        lastfmSettings.fullAccess = false;
+        if (err.status === 401 || err.error == 4) {
             lastfmSettings.clear();
             sessionKey$.next('');
             connectionLogging$.next('Not authorized');
+        } else if (err.error === 33) {
+            // Not a "Pro" api key.
+            return true;
         } else {
             logger.error(err);
         }
