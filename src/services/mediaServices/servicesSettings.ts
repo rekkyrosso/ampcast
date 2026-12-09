@@ -66,7 +66,11 @@ export function observeScrobblingEnabled(): Observable<boolean> {
 }
 
 export function isScrobblingEnabled(): boolean {
-    return isServiceVisible('lastfm') || isServiceVisible('listenbrainz');
+    return (
+        isServiceVisible('lastfm') ||
+        isServiceVisible('listenbrainz') ||
+        isServiceVisible('sonosphere')
+    );
 }
 
 export function observeSourceFields(id: string): Observable<readonly Field[] | undefined> {

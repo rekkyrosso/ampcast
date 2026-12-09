@@ -20,7 +20,7 @@ import DataService from 'types/DataService';
 import MediaItem from 'types/MediaItem';
 import MediaObject from 'types/MediaObject';
 import MediaService from 'types/MediaService';
-import MediaServiceId from 'types/MediaServiceId';
+import MediaServiceId, {ScrobblerId} from 'types/MediaServiceId';
 import PersonalMediaService from 'types/PersonalMediaService';
 import PublicMediaService from 'types/PublicMediaService';
 import ServiceType from 'types/ServiceType';
@@ -122,8 +122,10 @@ export function getPublicMediaServices(): readonly PublicMediaService[] {
     return getEnabledServices().filter(isPublicMediaService);
 }
 
-export function getScrobblers(): readonly DataService[] {
-    return getDataServices().filter((service) => service.canScrobble);
+export function getScrobblers(): readonly (DataService & {readonly id: ScrobblerId})[] {
+    return getDataServices().filter(
+        (service): service is DataService & {readonly id: ScrobblerId} => !!service.canScrobble
+    );
 }
 
 export function getService<T extends MediaService>(serviceId: string): T | undefined {
@@ -210,6 +212,7 @@ const playabilityByServiceId: Record<
     // Not playable.
     localdb: Playability.Never,
     listenbrainz: Playability.Never,
+    sonosphere: Playability.Never,
 };
 
 export function isPlayableSrc(src: string, immediate?: boolean): boolean {

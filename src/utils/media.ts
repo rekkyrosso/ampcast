@@ -101,6 +101,7 @@ export function getMediaLabel(itemType: ItemType, serviceId?: string): string {
                 case 'ibroadcast':
                 case 'lastfm':
                 case 'listenbrainz':
+                case 'sonosphere':
                 case 'plex':
                 case 'soundcloud':
                     return 'Tracks';
