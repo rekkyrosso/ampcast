@@ -197,6 +197,7 @@ const unscrobbled: MediaMultiSource = {
     sources: [
         createUnscrobbled('lastfm', 'last.fm'),
         createUnscrobbled('listenbrainz', 'ListenBrainz'),
+        createUnscrobbled('sonosphere', 'Sonosphere'),
     ],
 };
 

@@ -6,7 +6,7 @@ import MediaService from 'types/MediaService';
 import MediaServiceId, {ScrobblerId} from 'types/MediaServiceId';
 import NoScrobbleReason from 'types/NoScrobbleReason';
 import {LiteStorage, uniq} from 'utils';
-import {getService, getServiceFromSrc} from 'services/mediaServices';
+import {getScrobblers, getService, getServiceFromSrc} from 'services/mediaServices';
 import {
     isScrobblingEnabled,
     isServiceVisible,
@@ -136,23 +136,14 @@ export function getNoScrobbleReason<T extends MediaItem>(
                     return NoScrobbleReason.DisabledByService;
                 }
             } else {
-                const lastfm = getService('lastfm');
-                const listenbrainz = getService('listenbrainz');
-                if (lastfm && isSourceVisible(lastfm)) {
-                    if (listenbrainz && isSourceVisible(listenbrainz)) {
-                        if (
-                            !canScrobbleService(lastfm.id, service) &&
-                            !canScrobbleService(listenbrainz.id, service)
-                        ) {
-                            return NoScrobbleReason.DisabledByService;
-                        }
-                    } else if (!canScrobbleService(lastfm.id, service)) {
-                        return NoScrobbleReason.DisabledByService;
-                    }
-                } else if (
-                    listenbrainz &&
-                    isSourceVisible(listenbrainz) &&
-                    !canScrobbleService(listenbrainz.id, service)
+                const scrobblers = getScrobblers().filter((scrobbler) =>
+                    isSourceVisible(scrobbler)
+                );
+                if (
+                    scrobblers.length > 0 &&
+                    scrobblers.every(
+                        (scrobbler) => !canScrobbleService(scrobbler.id, service)
+                    )
                 ) {
                     return NoScrobbleReason.DisabledByService;
                 }

@@ -34,16 +34,12 @@ export default function useExportedSettings(): readonly BackupEntry<keyof Backup
         const favoriteStations: Backup['favoriteStations'] = stationStore.getFavorites();
         const userThemes: Backup['userThemes'] = themeStore.getUserThemes();
         const visualizerFavorites: Backup['visualizerFavorites'] = visualizerStore.getFavorites();
-        const listens: Backup['listens'] = getListens().map((listen) => {
-            if (!listen.lastfmScrobbledAt || !listen.listenbrainzScrobbledAt) {
-                return {
-                    ...listen,
-                    lastfmScrobbledAt: listen.lastfmScrobbledAt || -1,
-                    listenbrainzScrobbledAt: listen.listenbrainzScrobbledAt - 1,
-                };
-            }
-            return listen;
-        });
+        const listens: Backup['listens'] = getListens().map((listen) => ({
+            ...listen,
+            lastfmScrobbledAt: listen.lastfmScrobbledAt || -1,
+            listenbrainzScrobbledAt: listen.listenbrainzScrobbledAt || -1,
+            sonosphereScrobbledAt: listen.sonosphereScrobbledAt || -1,
+        }));
 
         return [
             {

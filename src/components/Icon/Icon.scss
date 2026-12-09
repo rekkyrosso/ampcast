@@ -274,6 +274,36 @@
         }
     }
 
+    &-sonosphere {
+        &-bg {
+            fill: #2438d6;
+            stroke: none;
+        }
+
+        &-planet {
+            fill: #ffcf33;
+            stroke: none;
+        }
+
+        &-ring,
+        &-ring-back,
+        &-ring-gap {
+            fill: none;
+        }
+
+        &-ring {
+            stroke: #ffcf33;
+        }
+
+        &-ring-back {
+            stroke: #cca035;
+        }
+
+        &-ring-gap {
+            stroke: #2438d6;
+        }
+    }
+
     &-listenbrainz {
         &-left {
             fill: currentColor;

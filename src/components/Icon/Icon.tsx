@@ -1098,6 +1098,33 @@ export default function Icon({name, className = ''}: IconProps) {
                 </svg>
             );
 
+        case 'sonosphere':
+            return (
+                <svg className={className} viewBox="0 0 40 40">
+                    <circle className="icon-sonosphere-bg" cx="20" cy="20" r="20" />
+                    <g transform="translate(4.6 4.6) scale(.77)" fill="none" strokeWidth="3.6">
+                        <path
+                            className="icon-sonosphere-ring-back"
+                            transform="rotate(-22 20 20)"
+                            d="M1.5 20A18.5 7 0 0 1 38.5 20"
+                        />
+                        <circle className="icon-sonosphere-bg" cx="20" cy="20" r="12.2" />
+                        <circle className="icon-sonosphere-planet" cx="20" cy="20" r="11" />
+                        <path
+                            className="icon-sonosphere-ring-gap"
+                            transform="rotate(-22 20 20)"
+                            d="M1.5 20A18.5 7 0 0 0 38.5 20"
+                            strokeWidth="6"
+                        />
+                        <path
+                            className="icon-sonosphere-ring"
+                            transform="rotate(-22 20 20)"
+                            d="M1.5 20A18.5 7 0 0 0 38.5 20"
+                        />
+                    </g>
+                </svg>
+            );
+
         case 'listenbrainz':
         case 'musicbrainz':
             return (
