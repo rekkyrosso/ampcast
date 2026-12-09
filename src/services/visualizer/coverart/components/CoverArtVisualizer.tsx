@@ -4,6 +4,7 @@ import MediaType from 'types/MediaType';
 import PlaylistItem from 'types/PlaylistItem';
 import type CovertArtController from '../CovertArtController';
 import audio from 'services/audio';
+import {Thumbnail} from 'components/MediaInfo';
 import usePrevious from 'hooks/usePrevious';
 import coverart from '../coverart';
 import CurrentlyPlaying from './CurrentlyPlaying';
@@ -14,7 +15,7 @@ export default function CoverArtVisualizer() {
     const ref = useRef<HTMLDivElement>(null);
     const player = useMemo(() => coverart.createPlayer(audio) as CovertArtController, []);
     const [hidden, setHidden] = useState(true);
-    const {current: currentTrack} = useCoverArtItems();
+    const {current: currentTrack, next: nextTrack} = useCoverArtItems();
     const item = currentTrack?.mediaType === MediaType.Video ? null : currentTrack;
     const [currentIndex, setCurrentIndex] = useState<0 | 1 | -1>(-1);
     const [item0, setItem0] = useState<PlaylistItem | null>(null);
@@ -70,6 +71,12 @@ export default function CoverArtVisualizer() {
                         hidden={!isItem1}
                         key="item1"
                     />
+                    {/* Preload next item thumbnail */}
+                    {nextTrack ? (
+                        <div hidden>
+                            <Thumbnail item={nextTrack} size={800} extendedSearch />
+                        </div>
+                    ) : null}
                 </>
             )}
         </div>

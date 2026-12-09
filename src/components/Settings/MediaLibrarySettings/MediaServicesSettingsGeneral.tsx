@@ -1,9 +1,8 @@
 import React, {useCallback, useRef} from 'react';
 import MediaService from 'types/MediaService';
 import ServiceType from 'types/ServiceType';
-import {partition} from 'utils';
-import {getService, isBranded} from 'services/mediaServices';
-import {allowMultiSelect, setHiddenSources} from 'services/mediaServices/servicesSettings';
+import {getService} from 'services/mediaServices';
+import {setHiddenSources} from 'services/mediaServices/servicesSettings';
 import DialogButtons from 'components/Dialog/DialogButtons';
 import MediaServiceList from './MediaServiceList';
 import confirmDisconnectServices from './confirmDisconnectServices';
@@ -14,13 +13,9 @@ export interface MediaServicesSettingsGeneralProps {
 }
 
 export default function MediaServicesSettingsGeneral({
-    serviceType,
     services,
 }: MediaServicesSettingsGeneralProps) {
     const ref = useRef<HTMLFieldSetElement>(null);
-    const isPublicMedia = serviceType === ServiceType.PublicMedia;
-    const multiSelect = !isPublicMedia || allowMultiSelect;
-    const [branded, unbranded] = partition(services, (service) => isBranded(service));
 
     const handleSubmit = useCallback(async () => {
         const inputs = ref.current!.elements as HTMLInputElements;
@@ -52,14 +47,7 @@ export default function MediaServicesSettingsGeneral({
                         <p>No services configured.</p>
                     </div>
                 ) : (
-                    <>
-                        {branded.length === 0 ? null : (
-                            <MediaServiceList services={branded} multiSelect={multiSelect} />
-                        )}
-                        {unbranded.length === 0 ? null : (
-                            <MediaServiceList services={unbranded} multiSelect={true} />
-                        )}
-                    </>
+                    <MediaServiceList services={services} multiSelect />
                 )}
             </fieldset>
             <DialogButtons />

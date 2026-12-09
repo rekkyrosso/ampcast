@@ -1,9 +1,8 @@
 import React, {useCallback, useMemo, useRef, useState} from 'react';
 import MediaService from 'types/MediaService';
 import ServiceType from 'types/ServiceType';
-import {partition} from 'utils';
-import {getBrowsableServices, isBranded} from 'services/mediaServices';
-import {allowMultiSelect, setHiddenSources} from 'services/mediaServices/servicesSettings';
+import {getBrowsableServices} from 'services/mediaServices';
+import {setHiddenSources} from 'services/mediaServices/servicesSettings';
 import Button from 'components/Button';
 import Dialog, {DialogProps} from 'components/Dialog';
 import MediaServiceList from 'components/Settings/MediaLibrarySettings/MediaServiceList';
@@ -82,14 +81,7 @@ export default function StartupWizard(props: DialogProps) {
 }
 
 function StreamingMedia({services}: Pick<ServicesProps, 'services'>) {
-    return (
-        <Services
-            icon="globe"
-            title="Streaming Media"
-            services={services}
-            multiSelect={allowMultiSelect}
-        />
-    );
+    return <Services icon="globe" title="Streaming Media" services={services} multiSelect />;
 }
 
 function PersonalMedia({services}: Pick<ServicesProps, 'services'>) {
@@ -115,9 +107,8 @@ interface ServicesProps {
     multiSelect?: boolean;
 }
 
-function Services({icon, title, className, multiSelect, services}: ServicesProps) {
+function Services({icon, title, className, services}: ServicesProps) {
     const ref = useRef<HTMLFieldSetElement>(null);
-    const [branded, unbranded] = partition(services, (service) => isBranded(service));
 
     const handleChange = useCallback(async () => {
         const inputs = ref.current!.elements as HTMLInputElements;
@@ -138,12 +129,7 @@ function Services({icon, title, className, multiSelect, services}: ServicesProps
             </h3>
             <fieldset className="media-services" onChange={handleChange} ref={ref}>
                 <legend>Enable</legend>
-                {branded.length === 0 ? null : (
-                    <MediaServiceList services={branded} multiSelect={multiSelect} />
-                )}
-                {unbranded.length === 0 ? null : (
-                    <MediaServiceList services={unbranded} multiSelect={true} />
-                )}
+                <MediaServiceList services={services} multiSelect />
             </fieldset>
         </div>
     );

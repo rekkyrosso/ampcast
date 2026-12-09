@@ -568,7 +568,7 @@ export class MusicKitPlayer implements Player<MediaItem> {
                     const nowPlayingItem = this.player?.nowPlayingItem;
                     if (nowPlayingItem?.isPlayable === false && nowPlayingItem.id === id) {
                         // Apple Music plays 30 seconds of silence for unplayable tracks.
-                        this.error$.next(Error('Unplayable'));
+                        this.error$.next(Error('Not playable'));
                         this.stop();
                     } else if (this.loop && this.ended) {
                         this.playing$.next();

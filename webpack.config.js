@@ -176,7 +176,6 @@ module.exports = (args) => {
                 __disabled_services__: getEnv('DISABLED_SERVICES'),
                 __startup_services__: getEnv('STARTUP_SERVICES'),
                 __personal_media_servers__: getPersonalMediaServers(),
-                __single_streaming_service__: env.SINGLE_STREAMING_SERVICE === 'true',
                 __icecast_player_version__: JSON.stringify(icecastPlayerVersion),
             }),
             new CopyPlugin({

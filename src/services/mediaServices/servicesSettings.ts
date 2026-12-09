@@ -48,8 +48,6 @@ const hidden$ = new BehaviorSubject(initialHiddenSettings);
 const sorting$ = new BehaviorSubject(initialSortingSettings);
 const view$ = new BehaviorSubject(initialViewSettings);
 
-export const allowMultiSelect = !__single_streaming_service__ || storage.getBoolean('multiSelect');
-
 export function observeVisibilityChanges(): Observable<void> {
     return hidden$.pipe(
         skipWhile((settings) => settings === initialHiddenSettings),

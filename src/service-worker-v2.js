@@ -13,7 +13,7 @@ const primaryAppFiles = [
 const cacheableOrigins = [
     'https://fonts.googleapis.com/',
     'https://fonts.gstatic.com/',
-    'https://cdnjs.cloudflare.com/ajax/libs/flag-icons/'
+    'https://cdn.jsdelivr.net/gh/lipis/flag-icons'
 ];
 
 self.addEventListener('install', (event) => {

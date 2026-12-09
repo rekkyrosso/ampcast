@@ -374,5 +374,70 @@ declare namespace SoundCloud {
         readonly next_href: string;
     }
 
+    interface Sound {
+        readonly id: number;
+        readonly resource_type: 'sound';
+        readonly playable: boolean;
+        readonly artwork_url: string | null;
+        readonly caption: string | null;
+        readonly commentable: boolean;
+        readonly comment_count: number;
+        readonly created_at: string;
+        readonly description: string | null;
+        readonly downloadable: boolean;
+        readonly download_count: number;
+        readonly duration: number;
+        readonly full_duration: number;
+        readonly embeddable_by: string;
+        readonly genre: string;
+        readonly has_downloads_left: boolean;
+        readonly kind: 'track';
+        readonly label_name: string;
+        readonly last_modified: string;
+        readonly license: string;
+        readonly likes_count: number;
+        readonly permalink: string;
+        readonly permalink_url: string;
+        readonly playback_count: number;
+        readonly public: boolean;
+        readonly publisher_metadata: {
+            readonly id: number;
+            readonly urn: string;
+            readonly artist: string;
+            readonly album_title: string;
+            readonly contains_music: boolean;
+            readonly upc_or_ean: string;
+            readonly isrc: string;
+            readonly explicit: boolean;
+            readonly writer_composer: string;
+            readonly release_title: string;
+        };
+        readonly purchase_title: string | null;
+        readonly purchase_url: string | null;
+        readonly release_date: string;
+        readonly reposts_count: number;
+        readonly secret_token: string | null;
+        readonly sharing: string;
+        readonly state: string;
+        readonly streamable: boolean;
+        readonly tag_list: string;
+        readonly title: string;
+        readonly uri: string;
+        readonly urn: string;
+        readonly user_id: number;
+        readonly visuals: null;
+        readonly waveform_url: string;
+        readonly display_date: string;
+        readonly media: {
+            readonly transcodings: readonly any[];
+        };
+        readonly station_urn: string;
+        readonly station_permalink: string;
+        readonly track_authorization: string;
+        readonly monetization_model: string;
+        readonly policy: string;
+        readonly user: User;
+    }
+
     type MediaObject = Track | Playlist | User;
 }
