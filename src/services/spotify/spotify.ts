@@ -50,7 +50,7 @@ const spotify: PublicMediaService = {
     name: 'Spotify',
     icon: serviceId,
     url: 'https://www.spotify.com',
-    credentialsUrl: 'https://developer.spotify.com/dashboard',
+    credentialsUrl: 'https://developer.spotify.com/personal/documentation/web-api/concepts/apps',
     serviceType: ServiceType.PublicMedia,
     browsable: true,
     Components: {Credentials, Login},

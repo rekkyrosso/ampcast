@@ -12,17 +12,15 @@ export interface Weighting {
 }
 
 export default function useVisualizerRandomness(): {
-    standardWeightings: readonly Weighting[];
-    spotifyWeightings: readonly Weighting[];
+    weightings: readonly Weighting[];
 } {
     return {
-        standardWeightings: getWeightings(false),
-        spotifyWeightings: getWeightings(true),
+        weightings: getWeightings(),
     };
 }
 
-function getWeightings(isSpotify: boolean): readonly Weighting[] {
-    const randomness = visualizerSettings[isSpotify ? 'spotifyRandomness' : 'randomness'];
+function getWeightings(): readonly Weighting[] {
+    const randomness = visualizerSettings.randomness;
     const providerIds = Object.keys(randomness) as VisualizerProviderId[];
     return providerIds
         .map((id) => getVisualizerProvider(id))
@@ -32,7 +30,7 @@ function getWeightings(isSpotify: boolean): readonly Weighting[] {
             const label = provider?.shortName || provider?.name || id;
             const value = randomness[id];
             const hidden = id === 'none';
-            const disabled = isSpotify && id === 'ambientvideo';
+            const disabled = false;
             return {id, label, value, disabled, hidden};
         })
         .sort((a, b) => a.id.localeCompare(b.id));

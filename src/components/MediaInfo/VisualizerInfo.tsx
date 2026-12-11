@@ -1,6 +1,7 @@
 import React, {useCallback, useMemo, useState} from 'react';
-import Visualizer, {AmbientVideoVisualizer, NoVisualizer} from 'types/Visualizer';
+import Visualizer, {AmbientVideoVisualizer} from 'types/Visualizer';
 import {t} from 'services/i18n';
+import {isFallbackVisualizer} from 'services/visualizer';
 import {getVisualizerProvider} from 'services/visualizer/visualizerProviders';
 import visualizerStore from 'services/visualizer/visualizerStore';
 import {IconButton, IconButtons} from 'components/Button';
@@ -27,7 +28,7 @@ function VisualizerProvider({visualizer}: VisualizerInfoProps) {
 }
 
 function VisualizerDetail({visualizer}: {visualizer: Visualizer}) {
-    if (isNoVisualizer(visualizer)) {
+    if (isFallbackVisualizer(visualizer)) {
         return <p className="no-visualizer-reason">{getNoVisualizerReason(visualizer)}</p>;
     } else {
         const isYouTubeVideo =
@@ -46,7 +47,9 @@ function VisualizerDetail({visualizer}: {visualizer: Visualizer}) {
                         Url: <ExternalLink href={externalUrl} />
                     </p>
                 ) : null}
-                <ToggleFavorite visualizer={visualizer} />
+                {visualizer.providerId === 'none' ? null : (
+                    <ToggleFavorite visualizer={visualizer} />
+                )}
             </>
         );
     }
@@ -101,7 +104,7 @@ function ToggleFavorite({visualizer}: {visualizer: Visualizer}) {
 
 function getProviderName(visualizer: Visualizer | null): string {
     if (visualizer) {
-        if (isNoVisualizer(visualizer)) {
+        if (isFallbackVisualizer(visualizer)) {
             const providerId = visualizer.link.providerId;
             const provider = getVisualizerProvider(providerId);
             return provider?.name || providerId || 'none';
@@ -115,7 +118,7 @@ function getProviderName(visualizer: Visualizer | null): string {
 }
 
 function getNoVisualizerReason(visualizer: Visualizer | null): string {
-    if (isNoVisualizer(visualizer)) {
+    if (isFallbackVisualizer(visualizer)) {
         switch (visualizer.name) {
             case 'not supported':
                 return 'Visualizer not supported for this media.';
@@ -128,8 +131,4 @@ function getNoVisualizerReason(visualizer: Visualizer | null): string {
         }
     }
     return '';
-}
-
-function isNoVisualizer(visualizer: Visualizer | null): visualizer is NoVisualizer {
-    return visualizer?.providerId === 'none';
 }

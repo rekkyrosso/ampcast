@@ -2,6 +2,7 @@ import {AmpShaderVisualizer} from 'types/Visualizer';
 import _20221105_inercia from './20221105_inercia.frag';
 import _25boxes from './25boxes.frag';
 import _3dAudioVisualizer2 from './3dAudioVisualizer2.frag';
+import _3dAudioVisualizerEvo from './3dAudioVisualizerEvo.frag';
 import abstract_audio_react from './abstract_audio_react.frag';
 import abstractMusic from './abstractMusic.frag';
 import allNight from './allNight.frag';
@@ -61,6 +62,7 @@ import gameboy from './gameboy.frag';
 import gatoNegroPasa from './gatoNegroPasa.frag';
 import gauges from './gauges.frag';
 import goatranceTrip from './goatranceTrip.frag';
+import goldenSpeaka from './goldenSpeaka.frag';
 import hilbertColor from './hilbertColor.frag';
 import io from './io.frag';
 import issues from './issues.frag';
@@ -69,12 +71,14 @@ import jellify from './jellify.frag';
 import jiggyGeometry from './jiggyGeometry.frag';
 import lelabah from './lelabah.frag';
 import lightningStorm from './lightningStorm.frag';
+import lightsHpyWknd from './lightsHpyWknd.frag';
 import mandelKoch from './mandelKoch.frag';
 import mellowRainbowBlob from './mellowRainbowBlob.frag';
 import morph from './morph.frag';
 import movingAudioHamsa from './movingAudioHamsa.frag';
 import music_Spheres from './music_Spheres.frag';
 import musicalDandelions from './musicalDandelions.frag';
+import musicalVisualBarPro from './musicalVisualBarPro.frag';
 import musicMandelBoxColour from './musicMandelBoxColour.frag';
 import musicVisualiser from './musicVisualiser.frag';
 import musicVisualizer3 from './musicVisualizer3.frag';
@@ -128,6 +132,26 @@ import yearOfTruchets018 from './yearOfTruchets018.frag';
 import zylsAudioViz from './zylsAudioViz.frag';
 
 const presets: AmpShaderVisualizer[] = [
+    {
+        id: 'sXtSDS',
+        name: 'music visual bar pro by beetom',
+        shader: musicalVisualBarPro,
+    },
+    {
+        id: 'fXy3DV',
+        name: 'Golden Speaka by TorstenH',
+        shader: goldenSpeaka,
+    },
+    {
+        id: 'tXyXRy',
+        name: '(⚠️lights) hpy wknd [visualizer] by diatribes',
+        shader: lightsHpyWknd,
+    },
+    {
+        id: '73y3zy',
+        name: '3D Audio Visualizer Evo by visualboy',
+        shader: _3dAudioVisualizerEvo,
+    },
     {
         id: 's3yGDd',
         name: 'Circle of fifths by JJCreate',

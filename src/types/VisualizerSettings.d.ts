@@ -20,6 +20,5 @@ export default interface VisualizerSettings {
     fullscreenProgress: boolean;
     lockedVisualizer: Pick<Visualizer, 'providerId' | 'name'> | null;
     randomness: Randomness;
-    spotifyRandomness: Randomness;
     spotifyAnalyserEnabled: boolean;
 }

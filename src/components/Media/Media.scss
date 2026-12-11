@@ -102,5 +102,6 @@
 
     &.error .playback-state {
         color: var(--error-color);
+        text-shadow: none;
     }
 }

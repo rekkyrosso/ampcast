@@ -7,21 +7,11 @@ import {browser, LiteStorage} from 'utils';
 const defaultRandomness: Randomness = {
     none: 0,
     ambientvideo: 0,
-    ampshader: 10,
+    ampshader: 14,
     audiomotion: 4,
-    butterchurn: 74,
+    butterchurn: 80,
     coverart: 1,
     waveform: 1,
-};
-
-const defaultSpotifyRandomness: Randomness = {
-    none: 0,
-    ambientvideo: 0,
-    ampshader: 60,
-    audiomotion: 9,
-    butterchurn: 4,
-    coverart: 7,
-    waveform: 0,
 };
 
 const storage = new LiteStorage('visualizer/settings');
@@ -174,21 +164,6 @@ const visualizerSettings: VisualizerSettings = {
 
     set spotifyAnalyserEnabled(_: boolean) {
         // Not writable.
-    },
-
-    get spotifyRandomness(): Randomness {
-        const randomness = {
-            ...defaultSpotifyRandomness,
-            ...storage.getJson('spotifyRandomness', defaultSpotifyRandomness),
-        };
-        return {
-            ...randomness,
-            ambientvideo: 0,
-        };
-    },
-
-    set spotifyRandomness(randomness: Randomness) {
-        storage.setJson('spotifyRandomness', randomness);
     },
 };
 

@@ -8,12 +8,6 @@ import VisualizerProviderId from './VisualizerProviderId';
 
 export interface NoVisualizer extends BaseVisualizer {
     readonly providerId: 'none';
-    readonly name: '' | 'not loaded' | 'not supported' | 'error';
-    // Link to the visualizer that isn't working.
-    readonly link: {
-        readonly providerId: VisualizerProviderId;
-        readonly name?: string;
-    };
 }
 
 interface AmbientVideo extends BaseVisualizer {
@@ -51,6 +45,15 @@ export interface VisualizerReason {
     readonly reason?: NextVisualizerReason;
 }
 
+export type FallbackVisualizer = (NoVisualizer | CoverArtVisualizer) & {
+    readonly name: 'not loaded' | 'not supported' | 'error';
+    // Link to the visualizer that isn't working.
+    readonly link: {
+        readonly providerId: VisualizerProviderId;
+        readonly name?: string;
+    };
+};
+
 type Visualizer =
     | NoVisualizer
     | AmbientVideoVisualizer
@@ -58,7 +61,8 @@ type Visualizer =
     | AudioMotionVisualizer
     | ButterchurnVisualizer
     | CoverArtVisualizer
-    | WaveformVisualizer;
+    | WaveformVisualizer
+    | FallbackVisualizer;
 
 export default Visualizer;
 

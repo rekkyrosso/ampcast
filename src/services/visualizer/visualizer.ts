@@ -21,7 +21,12 @@ import MediaItem from 'types/MediaItem';
 import MediaType from 'types/MediaType';
 import NextVisualizerReason from 'types/NextVisualizerReason';
 import PlaybackType from 'types/PlaybackType';
-import Visualizer, {NoVisualizer, NextVisualizer} from 'types/Visualizer';
+import Visualizer, {
+    CoverArtVisualizer,
+    FallbackVisualizer,
+    NextVisualizer,
+    NoVisualizer,
+} from 'types/Visualizer';
 import VisualizerFavorite from 'types/VisualizerFavorite';
 import VisualizerProviderId from 'types/VisualizerProviderId';
 import VisualizerSettings from 'types/VisualizerSettings';
@@ -58,7 +63,6 @@ const errorRecord: ErrorRecord = {
 export const noVisualizer: NoVisualizer = {
     providerId: 'none',
     name: '',
-    link: {providerId: 'none', name: ''},
 };
 
 const currentVisualizer$ = new BehaviorSubject<Visualizer>(noVisualizer);
@@ -100,9 +104,17 @@ export function setCurrentVisualizer({
     );
 }
 
+export function isFallbackVisualizer(
+    visualizer: Visualizer | null
+): visualizer is FallbackVisualizer {
+    return (
+        (visualizer?.providerId === 'none' || visualizer?.providerId === 'coverart') &&
+        visualizer.name !== ''
+    );
+}
+
 export function isProviderSupported(providerId: string, item: MediaItem): boolean {
     const [serviceId] = item.src.split(':');
-    const isSpotify = serviceId === 'spotify';
     const spotifyAnalyserEnabled = visualizerSettings.spotifyAnalyserEnabled;
 
     switch (providerId) {
@@ -112,13 +124,13 @@ export function isProviderSupported(providerId: string, item: MediaItem): boolea
             return true;
 
         case 'ambientvideo':
-            return !isSpotify;
+            return serviceId !== 'spotify' && serviceId !== 'apple';
 
         default:
             if (audioSettings.useSystemAudio) {
                 return true;
             }
-            if (isSpotify) {
+            if (serviceId === 'spotify') {
                 return spotifyAnalyserEnabled;
             }
             return (
@@ -261,7 +273,7 @@ function getNextVisualizer(reason: NextVisualizerReason): Visualizer {
             }
 
             case 'random': {
-                const providerIds = getRandomProviderIds(isSpotify);
+                const providerIds = getRandomProviderIds();
                 if (providerIds.length === 0) {
                     return noVisualizer;
                 }
@@ -322,21 +334,21 @@ function pickNextVisualizer<T extends Visualizer | VisualizerFavorite>(
 }
 
 function createNoVisualizer(
-    reason: NoVisualizer['name'],
+    reason: FallbackVisualizer['name'],
     providerId: VisualizerProviderId,
     name?: string
 ): Visualizer {
     if (reason === 'not supported' && visualizerSettings.fallbackProvider === 'coverart') {
-        const fallback = getVisualizer('coverart', '');
-        if (fallback) {
-            return fallback;
+        const coverart = getVisualizer('coverart', '') as CoverArtVisualizer;
+        if (coverart) {
+            return {...coverart, name: reason, link: {providerId, name}};
         }
     }
     return {providerId: 'none', name: reason, link: {providerId, name}};
 }
 
 function createNoVisualizerFromList<T extends Visualizer | VisualizerFavorite>(
-    noVisualizerReason: NoVisualizer['name'],
+    noVisualizerReason: FallbackVisualizer['name'],
     nextReason: NextVisualizerReason,
     visualizers: readonly T[],
     currentVisualizer: T | undefined
@@ -357,10 +369,8 @@ function getOrCreateVisualizer(providerId: VisualizerProviderId, name: string): 
     return visualizer;
 }
 
-function getRandomProviderIds(isSpotify: boolean): readonly VisualizerProviderId[] {
-    const randomness = isSpotify
-        ? visualizerSettings.spotifyRandomness
-        : visualizerSettings.randomness;
+function getRandomProviderIds(): readonly VisualizerProviderId[] {
+    const randomness = visualizerSettings.randomness;
     const providerIds = Object.keys(randomness) as VisualizerProviderId[];
     return providerIds.map((id) => Array(randomness[id]).fill(id)).flat();
 }
@@ -415,7 +425,7 @@ observeVisualizerProvider()
             provider === 'random' || provider === 'favorites'
                 ? observeCurrentVisualizer().pipe(
                       switchMap((visualizer) =>
-                          visualizer.providerId === 'none' && visualizer.name === 'not loaded'
+                          isFallbackVisualizer(visualizer) && visualizer.name === 'not loaded'
                               ? observeVisualizersByProviderId(visualizer.link.providerId).pipe(
                                     skipWhile((visualizers) => visualizers.length === 0),
                                     take(1)
