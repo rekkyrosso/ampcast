@@ -47,7 +47,9 @@ export default function ImportSettingsDialog({backup, ...props}: ImportSettingsD
 
             if (backup.preferences) {
                 Object.assign(preferences, backup.preferences.app);
+                const useSystemAudio = audioSettings.useSystemAudio; // Preserve this setting.
                 Object.assign(audioSettings, backup.preferences.audio);
+                audioSettings.useSystemAudio = useSystemAudio;
             }
             if (backup.services?.localStorage) {
                 Object.assign(localStorage, backup.services.localStorage);

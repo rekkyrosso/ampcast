@@ -135,11 +135,17 @@ async function enableSpotifyVisualizers(): Promise<void> {
     const confirmed = await confirm({
         icon: 'visualizer',
         title: 'Visualizer',
-        message: <p>You need to enable system audio for Spotify visualizers to work.</p>,
+        message: (
+            <>
+                <p>You need to enable system audio for Spotify visualizers to work.</p>
+                <p>This action will require the application to reload.</p>
+            </>
+        ),
         okLabel: 'Enable system audio',
         storageId: 'spotify-system-audio',
     });
     if (confirmed) {
         audioSettings.useSystemAudio = true;
+        location.reload();
     }
 }

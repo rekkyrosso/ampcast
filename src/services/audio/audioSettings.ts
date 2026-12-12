@@ -32,7 +32,9 @@ const audioSettings: AudioSettings = {
     },
 
     set useSystemAudio(useSystemAudio: boolean) {
-        storage.setBoolean('useSystemAudio', useSystemAudio);
+        if (browser.isElectron) {
+            storage.setBoolean('useSystemAudio', useSystemAudio);
+        }
     },
 };
 
