@@ -7,11 +7,11 @@ import {browser, LiteStorage} from 'utils';
 const defaultRandomness: Randomness = {
     none: 0,
     ambientvideo: 0,
-    ampshader: 14,
+    ampshader: 15,
     audiomotion: 4,
     butterchurn: 80,
     coverart: 1,
-    waveform: 1,
+    waveform: 0,
 };
 
 const storage = new LiteStorage('visualizer/settings');

@@ -89,7 +89,7 @@ export class HLSMetadataPlayer extends HLSPlayer {
             const id3 = this.createId3TagReader(metadata);
             const artist = id3('TPE1');
             const stationName = id3('TRSN');
-            const item = await addMetadataToRadioTrack<PlaylistItem>(
+            const item = await addMetadataToRadioTrack(
                 {
                     id: nanoid(),
                     src: `internet-radio:track:${metadata.key}`,

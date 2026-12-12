@@ -24,7 +24,7 @@ export default function CoverArtVisualizer() {
     const isItem1 = currentIndex === 1;
     const currentId = item?.id || '';
     const prevId = usePrevious(currentId);
-    const changed = (prevId !== undefined && currentId !== prevId) || currentIndex === -1;
+    const changedTrack = (prevId !== undefined && currentId !== prevId) || currentIndex === -1;
     const isPlayingTrack = item && (!item.linearType || item.linearType === LinearType.MusicTrack);
 
     useEffect(() => {
@@ -44,7 +44,7 @@ export default function CoverArtVisualizer() {
     }, [player]);
 
     useEffect(() => {
-        if (changed) {
+        if (changedTrack) {
             if (currentIndex === 0) {
                 setItem1(item);
                 setCurrentIndex(1);
@@ -52,8 +52,14 @@ export default function CoverArtVisualizer() {
                 setItem0(item);
                 setCurrentIndex(0);
             }
+        } else {
+            if (currentIndex === 0) {
+                setItem0(item);
+            } else {
+                setItem1(item);
+            }
         }
-    }, [item, changed, currentIndex]);
+    }, [item, changedTrack, currentIndex]);
 
     return (
         <div className="visualizer-coverart visualizer" hidden={hidden} ref={ref}>

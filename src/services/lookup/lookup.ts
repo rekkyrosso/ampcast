@@ -3,7 +3,7 @@ import MediaItem from 'types/MediaItem';
 import MediaService from 'types/MediaService';
 import MediaType from 'types/MediaType';
 import PlaylistItem from 'types/PlaylistItem';
-import {filterNotEmpty, Logger} from 'utils';
+import {exists, filterNotEmpty, Logger} from 'utils';
 import {findListen} from 'services/localdb/listens';
 import musicbrainzApi from 'services/musicbrainz/musicbrainzApi';
 import {
@@ -14,7 +14,13 @@ import {
     isPersonalMediaService,
     isPlayableSrc,
 } from 'services/mediaServices';
-import {bestOf, getArtistAndTitle, findMatches, removeFeaturedArtists} from 'services/metadata';
+import {
+    bestOf,
+    getArtistAndTitle,
+    findMatches,
+    removeFeaturedArtists,
+    findBestMatch,
+} from 'services/metadata';
 import theaudiodb from 'services/theaudiodb';
 import youtubeApi from 'services/youtube/youtubeApi';
 import {
@@ -41,6 +47,56 @@ export default async function lookup<T extends PlaylistItem>(
     } else {
         return new Lookup(item).find();
     }
+}
+
+export async function lookupByService(
+    item: PlaylistItem,
+    services: string | readonly string[],
+    strict?: boolean
+): Promise<MediaItem | undefined> {
+    try {
+        if (typeof services === 'string') {
+            services = [services];
+        }
+        const isrcs = item.isrc ? [item.isrc] : [];
+        const matches = await Promise.all(
+            services
+                .map((id) => getService(id))
+                .filter(exists)
+                .map((service) => searchService(service, item, isrcs, strict))
+        );
+        return findBestMatch(matches.flat(), item, isrcs, strict);
+    } catch (err) {
+        logger.error(err);
+    }
+}
+
+async function searchService(
+    service: MediaService,
+    item: PlaylistItem,
+    isrcs: readonly string[],
+    strict = false
+): Promise<readonly MediaItem[]> {
+    try {
+        if (service.lookup && service.isLoggedIn()) {
+            const {artist, title} = getArtistAndTitle(item);
+            const searchString = (q: string): string =>
+                String(q)
+                    .replace(/[([{}].*$/, '')
+                    .replace(/['"]/g, ' ')
+                    .replace(/\s\s+/g, ' ');
+            const matches = await service.lookup(
+                searchString(item.albumArtists?.join(', ') || removeFeaturedArtists(artist)),
+                searchString(removeFeaturedArtists(title)),
+                10,
+                5_000
+            );
+            return findMatches(matches, item, isrcs, strict);
+        }
+    } catch (err) {
+        logger.error(err);
+    }
+    return [];
 }
 
 class Lookup {
@@ -277,26 +333,7 @@ class Lookup {
         strict?: boolean
     ): Promise<readonly MediaItem[]> {
         this.throwIfCancelled();
-        try {
-            if (service.lookup && service.isLoggedIn()) {
-                const {artist, title} = getArtistAndTitle(item);
-                const searchString = (q: string): string =>
-                    String(q)
-                        .replace(/[([{}].*$/, '')
-                        .replace(/['"]/g, ' ')
-                        .replace(/\s\s+/g, ' ');
-                const matches = await service.lookup(
-                    searchString(item.albumArtists?.join(', ') || removeFeaturedArtists(artist)),
-                    searchString(removeFeaturedArtists(title)),
-                    10,
-                    5_000
-                );
-                return findMatches(matches, item, isrcs, strict);
-            }
-        } catch (err) {
-            logger.error(err);
-        }
-        return [];
+        return searchService(service, item, isrcs, strict);
     }
 
     private async multiServiceLookup(

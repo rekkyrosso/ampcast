@@ -2,11 +2,14 @@ import React, {useCallback, useEffect, useId, useMemo, useRef, useState} from 'r
 import MediaType from 'types/MediaType';
 import VisualizerSettings from 'types/VisualizerSettings';
 import {VisualizerSettingsComponentHandle} from 'types/VisualizerComponents';
+import {browser} from 'utils';
 import {t} from 'services/i18n';
+import {audioSettings} from 'services/audio';
+import playlist from 'services/playlist';
 import {isProviderSupported, observeVisualizerProvider} from 'services/visualizer';
 import visualizerSettings from 'services/visualizer/visualizerSettings';
 import Button from 'components/Button';
-import {DialogButtons} from 'components/Dialog';
+import {DialogButtons, confirm} from 'components/Dialog';
 import useCurrentlyPlaying from 'hooks/useCurrentlyPlaying';
 import useObservable from 'hooks/useObservable';
 import useVisualizerProviders from 'hooks/useVisualizerProviders';
@@ -26,6 +29,17 @@ export default function VisualizerSettingsGeneral() {
     const isCurrentProvider = providerId === currentProvider;
     const selectedProvider = providers.find((provider) => provider.id === providerId);
     const Component = selectedProvider?.Components?.Settings;
+
+    useEffect(() => {
+        const currentlyPlaying = playlist.getCurrentItem();
+        if (
+            browser.isElectron &&
+            !audioSettings.useSystemAudio &&
+            currentlyPlaying?.src.startsWith('spotify:')
+        ) {
+            enableSpotifyVisualizers();
+        }
+    }, []);
 
     const useProvider = useCallback(() => {
         if (providerId !== 'all') {
@@ -115,4 +129,17 @@ function Compatibility({provider}: {provider: string}) {
         isProviderSupported(provider, item) ? null : (
         <p className="compatibility">Not compatible with the currently selected media.</p>
     );
+}
+
+async function enableSpotifyVisualizers(): Promise<void> {
+    const confirmed = await confirm({
+        icon: 'visualizer',
+        title: 'Visualizer',
+        message: <p>You need to enable system audio for Spotify visualizers to work.</p>,
+        okLabel: 'Enable system audio',
+        storageId: 'spotify-system-audio',
+    });
+    if (confirmed) {
+        audioSettings.useSystemAudio = true;
+    }
 }

@@ -34,7 +34,7 @@ function handleBandcamp(req, res) {
 
 async function handleSoundCloudAuth(req, res) {
     const data = await consumers.text(req);
-    const response = await fetch(`https://ampcast.dev${req.url}`, {
+    const response = await fetch(`https://ampcast.app${req.url}`, {
         method: req.method,
         headers: {
             Accept: 'application/json; charset=utf-8',

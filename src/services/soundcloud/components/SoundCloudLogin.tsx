@@ -1,5 +1,5 @@
 import React from 'react';
-import {downloadUrl} from 'services/constants';
+import {appUrl, downloadUrl} from 'services/constants';
 import {LoginProps} from 'components/Login';
 import ConnectionLogging from 'components/Login/ConnectionLogging';
 import CredentialsButton from 'components/Login/CredentialsButton';
@@ -27,7 +27,7 @@ export default function SoundCloudLogin({service: soundcloud}: LoginProps) {
                         Download the <ExternalLink href={downloadUrl}>desktop app</ExternalLink> if
                         you are unable to register a {soundcloud.name} app.
                         <br />
-                        or use <ExternalLink href="https://ampcast.app">ampcast.app</ExternalLink>.
+                        or use <ExternalLink href={appUrl}>ampcast.app</ExternalLink>.
                     </p>
                     <LoginNotRequired />
                 </>

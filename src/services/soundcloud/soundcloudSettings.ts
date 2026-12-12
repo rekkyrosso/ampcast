@@ -1,6 +1,7 @@
 import type {Observable} from 'rxjs';
 import {BehaviorSubject} from 'rxjs';
 import {browser, LiteStorage} from 'utils';
+import {appUrl} from 'services/constants';
 import {sc_client_id} from 'services/mediaServices/buildConfig';
 
 export interface SoundCloudCredentials {
@@ -35,7 +36,7 @@ const soundcloudSettings = {
     get redirectUri(): string {
         const authCallback = 'auth/soundcloud/callback/';
         if (browser.isAmpcastApp || browser.isElectron) {
-            return `https://ampcast.dev/${authCallback}`;
+            return `${appUrl}/${authCallback}`;
         } else {
             return `${location.origin}/${authCallback}`;
         }

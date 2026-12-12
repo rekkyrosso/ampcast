@@ -193,19 +193,22 @@ export class IcecastPlayer extends HTML5Player {
         const knownMusicOnlyHosts = ['somafm.com'];
         const isProbablyMusic = knownMusicOnlyHosts.some((host) => station.src.includes(host));
 
-        const item = await addMetadataToRadioTrack<PlaylistItem>({
-            id: nanoid(),
-            src: `internet-radio:track:${metadata.StreamTitle}`,
-            itemType: ItemType.Media,
-            mediaType: MediaType.Audio,
-            title,
-            artists: artist ? [artist] : undefined,
-            album,
-            stationName: station.linearType === LinearType.Station ? station.title : undefined,
-            stationSrc: station.src,
-            duration: 0,
-            playedAt: 0,
-        }, station);
+        const item = await addMetadataToRadioTrack(
+            {
+                id: nanoid(),
+                src: `internet-radio:track:${metadata.StreamTitle}`,
+                itemType: ItemType.Media,
+                mediaType: MediaType.Audio,
+                title,
+                artists: artist ? [artist] : undefined,
+                album,
+                stationName: station.linearType === LinearType.Station ? station.title : undefined,
+                stationSrc: station.src,
+                duration: 0,
+                playedAt: 0,
+            },
+            station
+        );
 
         if (isProbablyMusic) {
             // Probably music.
@@ -227,22 +230,25 @@ export class IcecastPlayer extends HTML5Player {
         const date = metadata.DATE || '';
         const genre = metadata.GENRE;
 
-        const item = await addMetadataToRadioTrack<PlaylistItem>({
-            id: nanoid(),
-            src: `internet-radio:track:${artist}-${title}`,
-            itemType: ItemType.Media,
-            mediaType: MediaType.Audio,
-            title,
-            artists: artist ? [artist] : undefined,
-            album: metadata.ALBUM,
-            genres: genre ? [genre] : undefined,
-            stationName: station.linearType === LinearType.Station ? station.title : undefined,
-            stationSrc: station.src,
-            duration: 0,
-            playedAt: 0,
-            isrc: metadata.ISRC,
-            year: date ? new Date(date).getFullYear() || undefined : undefined,
-        }, station);
+        const item = await addMetadataToRadioTrack(
+            {
+                id: nanoid(),
+                src: `internet-radio:track:${artist}-${title}`,
+                itemType: ItemType.Media,
+                mediaType: MediaType.Audio,
+                title,
+                artists: artist ? [artist] : undefined,
+                album: metadata.ALBUM,
+                genres: genre ? [genre] : undefined,
+                stationName: station.linearType === LinearType.Station ? station.title : undefined,
+                stationSrc: station.src,
+                duration: 0,
+                playedAt: 0,
+                isrc: metadata.ISRC,
+                year: date ? new Date(date).getFullYear() || undefined : undefined,
+            },
+            station
+        );
 
         if (metadata.ISRC) {
             // Probably music.

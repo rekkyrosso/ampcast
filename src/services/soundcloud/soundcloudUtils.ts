@@ -133,7 +133,7 @@ export function createMediaItemFromTrack(track: SoundCloud.Track): MediaItem {
         globalPlayCount: track.playback_count,
         inLibrary: track.user_favorite,
         isrc: track.isrc || undefined,
-        bpm: track.bpm,
+        bpm: track.bpm || undefined,
         thumbnails: createThumbnails(track.artwork_url),
         isBookmarked: isBookmarked(track.urn),
         owner: {

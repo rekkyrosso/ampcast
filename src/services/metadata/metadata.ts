@@ -5,10 +5,12 @@ import MediaItem from 'types/MediaItem';
 import MediaObject from 'types/MediaObject';
 import MediaType from 'types/MediaType';
 import PlaybackType from 'types/PlaybackType';
+import PlaylistItem from 'types/PlaylistItem';
 import {Logger, canProxy, getProxyUrl, mediaTypes, toUtf8, uniq} from 'utils';
 import {MAX_DURATION} from 'services/constants';
 import lastfmApi from 'services/lastfm/lastfmApi';
 import listenbrainzApi from 'services/listenbrainz/listenbrainzApi';
+import {lookupByService} from 'services/lookup';
 import mixcloudApi from 'services/mixcloud/mixcloudApi';
 import musicbrainzApi from 'services/musicbrainz/musicbrainzApi';
 import {getMediaItemFromSoundCloudUrl} from 'services/soundcloud/soundcloudEmbed';
@@ -56,14 +58,15 @@ async function addMetadata<T extends MediaItem>(item: T): Promise<T> {
             }
             if (foundItem) {
                 const enhancedItem = bestOf(foundItem, item) as T;
-                (enhancedItem as any).src = item.src;
                 const [audiodbItem, lastfmItem] = await Promise.all([
                     theaudiodb.addMetadata(enhancedItem),
                     lastfmApi.addMetadata(enhancedItem),
                 ]);
                 return {
                     ...enhancedItem,
+                    src: item.src,
                     thumbnails: audiodbItem.thumbnails || lastfmItem.thumbnails,
+                    externalUrl: undefined,
                 };
             }
             // TheAudioDB.
@@ -101,12 +104,45 @@ async function addMetadata<T extends MediaItem>(item: T): Promise<T> {
     return item;
 }
 
-export async function addMetadataToRadioTrack<T extends MediaItem>(
-    item: T,
+export async function addMetadataToRadioTrack(
+    item: PlaylistItem,
     station: MediaItem
-): Promise<T> {
+): Promise<PlaylistItem> {
     if (item.linearType === undefined) {
         const enhancedItem = await addMetadata(item);
+        if (enhancedItem === item || !enhancedItem.thumbnails) {
+            const foundItem = await lookupByService(enhancedItem, [
+                'spotify',
+                'apple',
+                'soundcloud',
+            ]);
+            if (foundItem && foundItem.mediaType !== MediaType.Video) {
+                return enhancedItem === item
+                    ? {
+                          ...item,
+                          linearType: LinearType.MusicTrack,
+                          title: foundItem.title,
+                          artists: foundItem.artists,
+                          album: foundItem.album,
+                          albumArtists: foundItem.albumArtists,
+                          duration: foundItem.duration,
+                          genres: foundItem.genres || item.genres,
+                          recording_mbid: foundItem.recording_mbid,
+                          release_mbid: foundItem.release_mbid,
+                          artist_mbids: foundItem.artist_mbids,
+                          thumbnails: foundItem.thumbnails || station.thumbnails,
+                      }
+                    : {
+                          ...enhancedItem,
+                          linearType: LinearType.MusicTrack,
+                          album: item.album || foundItem.album,
+                          albumArtists: item.albumArtists || foundItem.albumArtists,
+                          duration: item.duration || foundItem.duration,
+                          genres: item.genres || foundItem.genres,
+                          thumbnails: foundItem.thumbnails || station.thumbnails,
+                      };
+            }
+        }
         let thumbnails = enhancedItem.thumbnails;
         if (!thumbnails && enhancedItem !== item) {
             thumbnails = await findThumbnails(enhancedItem, false);
