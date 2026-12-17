@@ -790,10 +790,16 @@ const presets: AmpShaderVisualizer[] = [
         name: 'musical dandelions by orblivius',
         shader: musicalDandelions,
     },
-].map(({id, ...props}) => ({
+].map(({id, shader, ...props}) => ({
     ...props,
     providerId: 'ampshader',
     externalUrl: `https://www.shadertoy.com/view/${id}`,
+    renderPasses: {
+        image: {
+            code: shader,
+            iChannel0: 'music',
+        },
+    },
 }));
 
 export default presets;

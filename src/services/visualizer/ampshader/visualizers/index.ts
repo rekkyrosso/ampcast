@@ -13,12 +13,26 @@ export function observeVisualizers(): Observable<readonly AmpShaderVisualizer[]>
 }
 
 async function loadVisualizers(): Promise<void> {
-    const {default: presets} = await import(
-        /* webpackChunkName: "ampshader-presets" */
+    const presets = await Promise.all([loadPack1(), loadPack2()]);
+    visualizers$.next(presets.flat());
+}
+
+async function loadPack1(): Promise<readonly AmpShaderVisualizer[]> {
+    const {default: pack1} = await import(
+        /* webpackChunkName: "ampshader-pack1" */
         /* webpackMode: "lazy-once" */
-        './presets'
+        './pack1'
     );
-    visualizers$.next(presets);
+    return pack1;
+}
+
+async function loadPack2(): Promise<readonly AmpShaderVisualizer[]> {
+    const {default: pack2} = await import(
+        /* webpackChunkName: "ampshader-pack2" */
+        /* webpackMode: "lazy-once" */
+        './pack2'
+    );
+    return pack2;
 }
 
 loadVisualizers();

@@ -1,4 +1,5 @@
 import type React from 'react';
+import type {AmpShaderRenderPasses} from 'services/visualizer/ampshader/AmpShaderPlayer';
 import type {Options as AudioMotionOptions} from 'audiomotion-analyzer';
 import type {WaveformConfig} from 'services/visualizer/waveform/WaveformPlayer';
 import BaseVisualizer from './BaseVisualizer';
@@ -18,7 +19,7 @@ export type AmbientVideoVisualizer = AmbientVideo & MediaItem;
 
 export interface AmpShaderVisualizer extends BaseVisualizer {
     readonly providerId: 'ampshader';
-    readonly shader: string;
+    readonly renderPasses: AmpShaderRenderPasses;
 }
 
 export interface AudioMotionVisualizer extends BaseVisualizer {
