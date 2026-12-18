@@ -5,6 +5,7 @@ export interface ListenData {
     readonly endedAt: number; // unix
     readonly lastfmScrobbledAt: number; // unix
     readonly listenbrainzScrobbledAt: number; // unix
+    readonly sonosphereScrobbledAt: number; // unix
 }
 
 type Listen = MediaItem & ListenData;

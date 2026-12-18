@@ -13,7 +13,8 @@ import MediaObject from 'types/MediaObject';
 import MediaPlaylist from 'types/MediaPlaylist';
 import MediaType from 'types/MediaType';
 import {getElapsedTimeText, srcToPath} from 'utils';
-import {getServiceFromSrc} from 'services/mediaServices';
+import {getScrobblers, getServiceFromSrc} from 'services/mediaServices';
+import {isSourceVisible} from 'services/mediaServices/servicesSettings';
 import {ColumnSpec} from 'components/ListView';
 import {getIconForAction, performAction} from 'components/Actions';
 import {
@@ -466,14 +467,14 @@ export const Country: RenderField<MediaItem | MediaArtist> = (item) => {
 };
 
 const ScrobbleStatus: RenderField<MediaItem> = (item) => {
+    const scrobblers = getScrobblers().filter((scrobbler) => isSourceVisible(scrobbler));
     return (
         <ul>
-            <li>
-                <ScrobblingOptions item={item} scrobblerId="lastfm" />
-            </li>
-            <li>
-                <ScrobblingOptions item={item} scrobblerId="listenbrainz" />
-            </li>
+            {scrobblers.map((scrobbler) => (
+                <li key={scrobbler.id}>
+                    <ScrobblingOptions item={item} scrobblerId={scrobbler.id} />
+                </li>
+            ))}
         </ul>
     );
 };

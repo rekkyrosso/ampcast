@@ -20,6 +20,7 @@ export const userDataKeys: (keyof UserData | keyof ListenData | keyof TransientD
     'isPinned',
     'lastfmScrobbledAt',
     'listenbrainzScrobbledAt',
+    'sonosphereScrobbledAt',
     'sessionId',
     'lookupStatus',
     'startTime',

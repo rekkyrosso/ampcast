@@ -51,6 +51,9 @@ declare namespace ListenBrainz {
         readonly additional_info?: {
             readonly artist_msid?: string | null;
             readonly artist_names?: readonly string[];
+            readonly artist_mbids?: readonly string[];
+            readonly release_mbid?: string;
+            readonly recording_mbid?: string;
             readonly track_number?: number;
             readonly tracknumber?: number;
             readonly discnumber?: number;
