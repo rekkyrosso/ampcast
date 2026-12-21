@@ -22,7 +22,7 @@ export default class CovertArtPlayer extends AbstractVisualizerPlayer<CoverArtVi
     constructor(audio: AudioManager) {
         super('coverart');
 
-        this.animatedBackground = new AnimatedBackgroundPlayer(audio);
+        this.animatedBackground = new AnimatedBackgroundPlayer();
         this.beatsPlayer = new BeatsPlayer(audio);
 
         observeVisualizerSettings()

@@ -338,10 +338,11 @@ export default class HTML5Player implements Player<MediaItem> {
     }
 
     protected getMediaSrc(item: MediaItem): string {
+        if (item.blob && !item.blobUrl) {
+            (item as any).blobUrl = URL.createObjectURL(item.blob);
+        }
         if (item.blobUrl) {
             return item.blobUrl;
-        } else if (item.blob) {
-            return URL.createObjectURL(item.blob);
         } else if (/^https?:/.test(item.src) && item.proxy && canProxy()) {
             return getProxyUrl('stream', item.src);
         }

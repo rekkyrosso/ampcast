@@ -6,7 +6,7 @@ import AmpshaderSettings from './components/AmpshaderSettings';
 
 const ampshader: VisualizerProvider<AmpShaderVisualizer> = {
     id: 'ampshader',
-    name: 'AmpShader',
+    name: 'ampshader',
     get visualizers() {
         return getVisualizers();
     },

@@ -32,7 +32,6 @@ import cavitation from './cavitation.frag';
 import chromaticResonance from './chromaticResonance.frag';
 import chromaticWaveInterference from './chromaticWaveInterference.frag';
 import circleOfFifths from './circleOfFifths.frag';
-import circuits from './circuits.frag';
 import cityAtNight from './cityAtNight.frag';
 import clairDeLune from './clairDeLune.frag';
 import colorShiftingSoundwave from './colorShiftingSoundwave.frag';
@@ -45,7 +44,6 @@ import dancingDots from './dancingDots.frag';
 import dancingGlowLights from './dancingGlowLights.frag';
 import dancingJellyfish from './dancingJellyfish.frag';
 import dancingOctopus from './dancingOctopus.frag';
-import disco2000 from './disco2000.frag';
 import diveIntoGeometry from './diveIntoGeometry.frag';
 import eyeOfHajiSauron from './eyeOfHajiSauron.frag';
 import fftIfs from './fft-ifs.frag';
@@ -104,21 +102,18 @@ import radialSoundVisualizer from './radialSoundVisualizer.frag';
 import rainbow from './rainbow.frag';
 import raymarchedMandelbaumReactive from './raymarchedMandelbaumReactive.frag';
 import reactive001 from './reactive001.frag';
-import russianRoulette from './russianRoulette.frag';
 import sailingBeyond from './sailingBeyond.frag';
 import shadowDancing from './shadowDancing.frag';
 import shimmy from './shimmy.frag';
 import simpleRainbow from './simpleRainbow.frag';
 import skulls from './skulls.frag';
 import soapBubble from './soapBubble.frag';
-import solarDance from './solarDance.frag';
 import solumObject from './solumObject.frag';
 import soundEclipseRpm from './soundEclipseRpm.frag';
 import soundSinusWave from './soundSinusWave.frag';
 import spaceWithMusic from './spaceWithMusic.frag';
 import spaceshipConsole from './spaceshipConsole.frag';
 import speaker from './speaker.frag';
-import spectralizer from './spectralizer.frag';
 import squareParty from './squareParty.frag';
 import symmetricalSoundVisualiser from './symmetricalSoundVisualiser.frag';
 import technoCore from './technoCore.frag';
@@ -253,11 +248,6 @@ const presets: AmpShaderVisualizer[] = [
         shader: jellify,
     },
     {
-        id: 'wXscWN',
-        name: '🎵🔥<<< SPECTRALIZER >>>🔥🎵 by chronos',
-        shader: spectralizer,
-    },
-    {
         id: 'tXtGzr',
         name: 'aquatic ambiance (2025) by anthromni',
         shader: aquaticAmbience,
@@ -279,11 +269,6 @@ const presets: AmpShaderVisualizer[] = [
         id: 'lcc3zr',
         name: 'lightning storm by orblivius',
         shader: lightningStorm,
-    },
-    {
-        id: 'MfG3Ry',
-        name: 'Russian Roulette (Audio Viz) by orblivius',
-        shader: russianRoulette,
     },
     {
         id: 'X3K3zG',
@@ -329,11 +314,6 @@ const presets: AmpShaderVisualizer[] = [
         id: 'mtKGRW',
         name: 'Solum Object by QuantumSuper',
         shader: solumObject,
-    },
-    {
-        id: 'XlX3Rj',
-        name: 'Circuits by Kali',
-        shader: circuits,
     },
     {
         id: '3slfR4',
@@ -526,11 +506,6 @@ const presets: AmpShaderVisualizer[] = [
         shader: abstract_audio_react,
     },
     {
-        id: 'ldsXWH',
-        name: 'solarDance [mod1] by entropynine',
-        shader: solarDance,
-    },
-    {
         id: '7slGWj',
         name: 'Beat of broken hearts by Hultsborn10',
         shader: beatOfBrokenHearts,
@@ -649,11 +624,6 @@ const presets: AmpShaderVisualizer[] = [
         id: 'NdSGW3',
         name: 'ViolentEyeSimulator314 by Domain314',
         shader: violentEyeSimulator314,
-    },
-    {
-        id: 'XstSRX',
-        name: 'Disco 2000 by finalman',
-        shader: disco2000,
     },
     {
         id: 'MdSyDy',
@@ -794,8 +764,8 @@ const presets: AmpShaderVisualizer[] = [
     ...props,
     providerId: 'ampshader',
     externalUrl: `https://www.shadertoy.com/view/${id}`,
-    renderPasses: {
-        image: {
+    config: {
+        Image: {
             code: shader,
             iChannel0: 'music',
         },

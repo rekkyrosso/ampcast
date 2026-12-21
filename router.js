@@ -8,7 +8,7 @@ async function router(req, res, defaultHandler) {
             proxyBandcamp(req, res);
         } else if (req.url.startsWith('/soundcloud/oauth/token')) {
             await handleSoundCloudAuth(req, res);
-        } else if (req.url.startsWith('/image') || req.url.startsWith('/stream')) {
+        } else if (req.url.startsWith('/image?') || req.url.startsWith('/stream?')) {
             proxyRequest(req, res);
         } else {
             await defaultHandler(req, res);

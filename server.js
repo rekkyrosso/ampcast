@@ -16,7 +16,10 @@ dotenv.config({path: './.env'});
 const mimeTypes = {
     js: 'application/javascript; charset=utf-8',
     json: 'application/json; charset=utf-8',
+    gif: 'image/gif',
     ico: 'image/vnd.microsoft.icon',
+    jpg: 'image/jpeg',
+    jpeg: 'image/jpeg',
     png: 'image/png',
     svg: 'image/svg+xml; charset=utf-8',
     css: 'text/css; charset=utf-8',
@@ -59,7 +62,8 @@ async function handleGET(req, res) {
         res.end();
         return;
     }
-    const staticDir = pathname === '/' || /\.(css|js)$/.test(pathname) ? runtimeDir : wwwDir;
+    const staticDir =
+        pathname === '/' || /^\/v\d+\.\d+\.\d+\//.test(pathname) ? runtimeDir : wwwDir;
     if (pathname.endsWith('/')) {
         pathname += 'index.html';
         if (pathname === '/index.html' && !appHost && !reqHost.startsWith('[::1]')) {

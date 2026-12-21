@@ -6,7 +6,7 @@ export default class AnimatedBackgroundPlayer extends AmpShaderPlayer {
     private readonly visualizer: AmpShaderVisualizer = {
         providerId: 'ampshader',
         name: 'Gradient Flow by hahnzhu',
-        renderPasses: {image: {code: animatedBackground}},
+        config: {Image: {code: animatedBackground}},
         externalUrl: 'https://www.shadertoy.com/view/wdyczG',
     };
 

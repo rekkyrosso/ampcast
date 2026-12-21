@@ -1,7 +1,7 @@
 import type {Observable} from 'rxjs';
 import {BehaviorSubject} from 'rxjs';
 import {ButterchurnVisualizer} from 'types/Visualizer';
-import {Logger} from 'utils';
+import {Logger, shuffle} from 'utils';
 
 const logger = new Logger('butterchurnVisualizers');
 
@@ -33,11 +33,12 @@ async function loadVisualizers(): Promise<void> {
         '_Mig_009',
         'cope - soar (v2.0)',
     ];
-    visualizers$.next(
-        Object.keys(presets)
-            .filter((name) => !ignore.includes(name))
-            .map((name) => ({providerId, name, data: presets[name]}))
-    );
+
+    const visualizers: ButterchurnVisualizer[] = Object.keys(presets)
+        .filter((name) => !ignore.includes(name))
+        .map((name) => ({providerId, name, data: presets[name]}));
+
+    visualizers$.next(shuffle(visualizers));
 }
 
 async function loadBasePresets(): Promise<Record<string, MilkdropRawData>> {

@@ -1,4 +1,5 @@
 import {AmbientVideoVisualizer} from 'types/Visualizer';
+import {shuffle} from 'utils';
 import youtubeApi from 'services/youtube/youtubeApi';
 
 // Some sample ambient videos to get us started.
@@ -98,4 +99,4 @@ MMn4yUGrFo8 GPQhIrp1AJ4`
     .match(/\S+/g)!
     .map((videoId) => youtubeApi.createAmbientVideo(videoId, 120));
 
-export default defaultAmbientVideos;
+export default shuffle(defaultAmbientVideos);

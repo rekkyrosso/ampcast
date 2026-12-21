@@ -14,7 +14,10 @@ const DEFAULT_PORT = 29292;
 const mimeTypes = {
     js: 'application/javascript; charset=utf-8',
     json: 'application/json; charset=utf-8',
+    gif: 'image/gif',
     ico: 'image/vnd.microsoft.icon',
+    jpg: 'image/jpeg',
+    jpeg: 'image/jpeg',
     png: 'image/png',
     svg: 'image/svg+xml; charset=utf-8',
     css: 'text/css; charset=utf-8',

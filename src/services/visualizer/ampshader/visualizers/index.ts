@@ -1,6 +1,7 @@
 import type {Observable} from 'rxjs';
 import {BehaviorSubject} from 'rxjs';
 import {AmpShaderVisualizer} from 'types/Visualizer';
+import {shuffle} from 'utils';
 
 const visualizers$ = new BehaviorSubject<readonly AmpShaderVisualizer[]>([]);
 
@@ -14,7 +15,7 @@ export function observeVisualizers(): Observable<readonly AmpShaderVisualizer[]>
 
 async function loadVisualizers(): Promise<void> {
     const presets = await Promise.all([loadPack1(), loadPack2()]);
-    visualizers$.next(presets.flat());
+    visualizers$.next(shuffle(presets.flat()));
 }
 
 async function loadPack1(): Promise<readonly AmpShaderVisualizer[]> {

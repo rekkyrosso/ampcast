@@ -11,6 +11,8 @@ module.exports = (args) => {
     const {mode = 'production', target = 'pwa'} = args;
     const __dev__ = mode === 'development';
     const wwwDir = resolve(__dirname, __dev__ ? 'www-dev' : 'app/www');
+    const versionDir = `${wwwDir}/v${packageJson.version}`;
+    const libDir = `${versionDir}/lib`;
 
     // .env
     const hasServerEnv = __dev__ || target === 'docker';
@@ -29,7 +31,7 @@ module.exports = (args) => {
     if (__dev__) {
         rimrafSync(wwwDir);
     } else {
-        rimrafSync(`${wwwDir}/v${packageJson.version}`);
+        rimrafSync(versionDir);
         rimrafSync(`${wwwDir}/service-worker-v2.js`);
     }
 
@@ -98,7 +100,8 @@ module.exports = (args) => {
         },
         output: {
             chunkFilename: 'lib/[name].js',
-            path: `${wwwDir}/v${packageJson.version}`,
+            path: versionDir,
+            allowOutside: true,
         },
         optimization: {
             runtimeChunk: 'single',
@@ -187,18 +190,25 @@ module.exports = (args) => {
                             return String(content).replace(/%version%/g, `v${packageJson.version}`);
                         },
                     },
-                    // icecast-metadata-player libs
+                    {
+                        from: './src/services/visualizer/ampshader/texture',
+                        to: `${libDir}/ampshader/texture`,
+                    },
+                    {
+                        from: './src/services/visualizer/ampshader/cubemap',
+                        to: `${libDir}/ampshader/cubemap`,
+                    },
                     {
                         from: `${icecastPlayer}.main.min.js`,
-                        to: `${wwwDir}/v${packageJson.version}/lib`,
+                        to: libDir,
                     },
                     {
                         from: `${icecastPlayer}.mediasource.min.js`,
-                        to: `${wwwDir}/v${packageJson.version}/lib`,
+                        to: libDir,
                     },
                     {
                         from: `${icecastPlayer}.synaudio.min.js`,
-                        to: `${wwwDir}/v${packageJson.version}/lib`,
+                        to: libDir,
                     },
                 ],
             }),

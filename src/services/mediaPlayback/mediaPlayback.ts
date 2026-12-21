@@ -92,10 +92,10 @@ export function eject(): void {
 export function load(item: PlaylistItem | null): void {
     logger.log('load', item?.src, item?.startTime || 0);
     if (miniPlayer.active) {
-        miniPlayer.load(item);
+        miniPlayer.load(structuredClone(item));
     } else {
         playback.currentItem = item;
-        mediaPlayer.load(item);
+        mediaPlayer.load(structuredClone(item));
         if (mediaPlayback.autoplay) {
             playback.play();
             visualizerPlayer.play();
