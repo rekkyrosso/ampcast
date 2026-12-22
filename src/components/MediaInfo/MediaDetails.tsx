@@ -108,6 +108,7 @@ export default function MediaDetails<T extends MediaObject>({item}: MediaInfoPro
             case 'endedAt':
             case 'lastfmScrobbledAt':
             case 'listenbrainzScrobbledAt':
+            case 'sonosphereScrobbledAt':
             case 'modifiedAt':
             case 'playedAt':
                 return value ? new Date(value * 1000).toLocaleString() : '';

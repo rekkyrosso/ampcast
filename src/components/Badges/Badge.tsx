@@ -116,7 +116,7 @@ export interface ExternalLinkBadgeProps {
 }
 
 export function LastFmBadge({item}: ExternalLinkBadgeProps) {
-    if (/^(lastfm|listenbrainz|mixcloud|musicbrainz):/.test(item.src) || item.synthetic) {
+    if (/^(lastfm|listenbrainz|sonosphere|mixcloud|musicbrainz):/.test(item.src) || item.synthetic) {
         return;
     }
     if (

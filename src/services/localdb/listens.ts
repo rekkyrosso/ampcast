@@ -37,13 +37,32 @@ class ListensStore extends Dexie {
                     });
             });
 
+        this.version(3)
+            .stores({
+                items: '&playedAt, src, lastfmScrobbledAt, listenbrainzScrobbledAt, sonosphereScrobbledAt',
+            })
+            .upgrade((tx) => {
+                return tx
+                    .table('items')
+                    .toCollection()
+                    .modify((listen) => {
+                        if (listen.sonosphereScrobbledAt === undefined) {
+                            listen.sonosphereScrobbledAt = -1;
+                        }
+                    });
+            });
+
         liveQuery(() =>
             this.items.orderBy('playedAt').reverse().toArray()
         ).subscribe(listens$);
 
         setTimeout(() => {
             try {
-                Promise.all([markExpired('lastfm'), markExpired('listenbrainz')]);
+                Promise.all([
+                    markExpired('lastfm'),
+                    markExpired('listenbrainz'),
+                    markExpired('sonosphere'),
+                ]);
             } catch (err) {
                 logger.error(err);
             }
@@ -93,6 +112,7 @@ export async function addListen(state: PlaybackState): Promise<void> {
                 endedAt: Math.floor(state.endedAt / 1000),
                 lastfmScrobbledAt: 0,
                 listenbrainzScrobbledAt: 0,
+                sonosphereScrobbledAt: 0,
             });
         }
     } catch (err) {
