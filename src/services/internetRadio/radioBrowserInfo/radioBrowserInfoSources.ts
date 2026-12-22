@@ -8,7 +8,7 @@ import MediaServiceId from 'types/MediaServiceId';
 import MediaSource, {MediaSourceItems} from 'types/MediaSource';
 import Pager from 'types/Pager';
 import {titleCompare} from 'services/metadata';
-import countriesMap from 'services/countries';
+import countriesMap from 'services/metadata/countries';
 import SimplePager from 'services/pagers/SimplePager';
 import radioBrowserInfoApi from './radioBrowserInfoApi';
 import RadioBrowserInfoPager from './RadioBrowserInfoPager';

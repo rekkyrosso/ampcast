@@ -1,6 +1,7 @@
 import BaseMediaObject from './BaseMediaObject';
 import ItemType from './ItemType';
 import LinearType from './LinearType';
+import Lyrics from './Lyrics';
 import MediaType from './MediaType';
 import PlaybackType from './PlaybackType';
 
@@ -42,6 +43,7 @@ export default interface MediaItem extends BaseMediaObject {
     readonly fileName?: string;
     readonly blob?: Blob;
     readonly blobUrl?: string;
+    readonly lyrics?: Lyrics; // embedded
     // ReplayGain.
     readonly albumGain?: number;
     readonly albumPeak?: number;

@@ -122,7 +122,9 @@ export default function MediaDetails<T extends MediaObject>({item}: MediaInfoPro
                 return `[${value?.length || 0}]`;
 
             default:
-                return typeof value === 'object' ? JSON.stringify(value) : String(value);
+                return value && (Array.isArray(value) || value.constructor === Object)
+                    ? JSON.stringify(value)
+                    : String(value);
         }
     }, []);
 

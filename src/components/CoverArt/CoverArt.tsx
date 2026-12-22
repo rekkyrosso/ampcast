@@ -46,7 +46,7 @@ function CoverArtImage({item, size, extendedSearch, onLoad, onError}: CoverArtPr
     const [thumbnails, setThumbnails] = useState(() => item.thumbnails);
     const hasThumbnails = !!thumbnails?.length;
     const thumbnail = hasThumbnails ? findBestThumbnail(thumbnails, size) : undefined;
-    const src = thumbnail ? getThumbnailUrl(thumbnail) : '';
+    const [src, setSrc] = useState('');
     const overlayIcon = getOverlayIcon(item);
 
     useEffect(() => {
@@ -55,6 +55,19 @@ function CoverArtImage({item, size, extendedSearch, onLoad, onError}: CoverArtPr
             isSameThumbnails(item.thumbnails, prevThumbnails) ? prevThumbnails : item.thumbnails
         );
     }, [item.thumbnails]);
+
+    useEffect(() => {
+        if (!thumbnail) {
+            setSrc('');
+        } else if (thumbnail.url) {
+            const url = getThumbnailUrl(thumbnail);
+            setSrc(url);
+        } else if (thumbnail.blob) {
+            const url = URL.createObjectURL(thumbnail.blob);
+            setSrc(url);
+            return () => URL.revokeObjectURL(url);
+        }
+    }, [thumbnail]);
 
     useEffect(() => {
         if (!hasThumbnails) {

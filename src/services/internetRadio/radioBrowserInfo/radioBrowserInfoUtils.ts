@@ -3,7 +3,7 @@ import ItemType from 'types/ItemType';
 import LinearType from 'types/LinearType';
 import MediaItem from 'types/MediaItem';
 import MediaType from 'types/MediaType';
-import countries from 'services/countries';
+import countries from 'services/metadata/countries';
 import stationStore from '../stationStore';
 
 export function createRadioStation(station: RadioBrowserInfo.Station): MediaItem {

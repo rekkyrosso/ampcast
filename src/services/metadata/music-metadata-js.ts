@@ -1,6 +1,12 @@
 import {nanoid} from 'nanoid';
-import type {IAudioMetadata} from 'music-metadata';
+import {
+    type IAudioMetadata,
+    type ICommonMetadata,
+    type ILyricsTag,
+    type IPicture,
+} from 'music-metadata';
 import ItemType from 'types/ItemType';
+import Lyrics from 'types/Lyrics';
 import MediaItem from 'types/MediaItem';
 import MediaType from 'types/MediaType';
 import PlaybackType from 'types/PlaybackType';
@@ -11,19 +17,16 @@ import {getTitleFromUrl} from './metadata';
 const logger = new Logger('music-metadata-js');
 
 const noIAudioMetadata: IAudioMetadata = {
-    common: {
-        track: {no: null, of: null},
-        disk: {no: null, of: null},
-    } as any,
-    format: {trackInfo: []} as any,
+    common: {} as any,
+    format: {} as any,
     native: {},
     nativeTyped: {},
-    quality: {warnings: []},
+    quality: {} as any,
 };
 
 export async function createMediaItemFromFile(file: File): Promise<MediaItem> {
     await loadLibrary('music-metadata');
-    const {parseBlob} = await import(
+    const {parseBlob, selectCover} = await import(
         /* webpackMode: "weak" */
         'music-metadata'
     );
@@ -31,25 +34,26 @@ export async function createMediaItemFromFile(file: File): Promise<MediaItem> {
     try {
         metadata = await parseBlob(file, {
             duration: true,
-            skipCovers: true,
+            skipCovers: false,
         });
     } catch (err) {
         logger.error(err);
     }
-    const {format} = metadata;
+    const {format, common} = metadata;
     const isVideo = file.type.startsWith('video');
     const duration = format.duration || 0;
+    const cover = selectCover(common.picture);
     const item = createMediaItem(
         isVideo ? MediaType.Video : MediaType.Audio,
         `blob:${nanoid()}`,
         file.name.replace(/\.\w+$/, ''),
-        metadata
+        common
     );
-
     return {
         ...item,
-        duration: Number(duration.toFixed(3)),
+        duration,
         blob: file,
+        thumbnails: getThumbnails(cover),
     };
 }
 
@@ -87,13 +91,14 @@ export async function createMediaItemFromStream(
     } catch (err) {
         logger.error(err);
     }
+    const {format, common} = metadata;
     const isVideo = contentType?.startsWith('video/');
-    const duration = metadata.format.duration || 0;
+    const duration = format.duration || 0;
     const item = createMediaItem(
         isVideo ? MediaType.Video : MediaType.Audio,
         url,
         getTitleFromUrl(url),
-        metadata
+        common
     );
     return {
         ...item,
@@ -102,80 +107,68 @@ export async function createMediaItemFromStream(
     };
 }
 
-export async function getCoverArtFromBlob(blob: Blob): Promise<Thumbnail | undefined> {
-    await loadLibrary('music-metadata');
-    const {parseBlob, selectCover} = await import(
-        /* webpackMode: "weak" */
-        'music-metadata'
-    );
-    try {
-        const {common} = await parseBlob(blob, {
-            duration: false,
-            skipCovers: false,
-        });
-        const cover = selectCover(common.picture);
-        if (cover) {
-            const data = Uint8Array.from(cover.data);
-            const type = cover.format;
-            const url = URL.createObjectURL(new Blob([data.buffer], type ? {type} : undefined));
-            let {width, height} = cover as any;
-            if (!width || !height) {
-                const img = new Image();
-                img.src = url;
-                width = img.width;
-                height = img.height;
-            }
-            return {url, width, height};
-        }
-    } catch (err) {
-        logger.error(err);
-    }
-}
-
 function createMediaItem(
     mediaType: MediaType,
     src: string,
     name: string, // file name/url
-    metadata: IAudioMetadata
+    data: ICommonMetadata
 ): MediaItem {
-    const {common} = metadata;
-    const floor = (value: number | null = 0) => Math.floor(Number(value)) || undefined;
-    const album = common.album?.trim() || undefined;
-    const artist = common.artist?.trim();
-    let artists = common.artists?.map((artist) => artist?.trim()).filter((artist) => !!artist);
-    if (!artists?.length) {
-        artists = artist ? [artist] : undefined;
-    }
-    const albumArtist = common.albumartist?.trim();
-    let albumArtists = common.albumartists
-        ?.map((artist) => artist?.trim())
-        .filter((artist) => !!artist);
-    if (!albumArtists?.length) {
-        albumArtists = albumArtist ? [albumArtist] : undefined;
-    }
     return {
+        src,
         itemType: ItemType.Media,
         mediaType,
         playbackType: PlaybackType.Direct,
-        src,
-        title: (common.title || name).trim(),
-        artists,
-        album,
-        albumArtists: album ? albumArtists : undefined,
-        genres: common.genre,
+        title: data.title || name,
+        artists: data.artists || (data.artist ? [data.artist] : undefined),
+        album: data.album,
+        albumArtists: data.albumArtists,
+        genres: data.genres,
+        track: data.trackNumber,
+        disc: data.discNumber,
+        year: data.year,
+        isrc: data.isrcs?.[0],
+        recording_mbid: data.mbRecordingId,
+        artist_mbids: data.mbArtistId,
+        release_mbid: data.mbReleaseId,
+        albumGain: data.replayGainAlbumGain?.dB,
+        albumPeak: data.replayGainAlbumPeak?.dB,
+        trackGain: data.replayGainTrackGain?.dB,
+        trackPeak: data.replayGainTrackPeak?.dB,
+        lyrics: getLyrics(data.lyrics),
         duration: 0,
-        track: floor(common.track?.no),
-        disc: floor(common.disk?.no),
-        year: floor(common.year),
-        isrc: common.isrc?.[0],
-        recording_mbid: common.musicbrainz_recordingid || undefined,
-        artist_mbids: common.musicbrainz_artistid,
-        track_mbid: common.musicbrainz_trackid || undefined,
-        release_mbid: common.musicbrainz_albumid || undefined,
         playedAt: 0,
-        albumGain: common.replaygain_album_gain?.dB,
-        albumPeak: common.replaygain_album_peak?.dB,
-        trackGain: common.replaygain_track_gain?.dB,
-        trackPeak: common.replaygain_track_peak?.dB,
     };
+}
+
+function getLyrics(lyrics: readonly ILyricsTag[] | undefined): Lyrics | undefined {
+    if (lyrics) {
+        const syncedLyrics = lyrics?.find((lyrics) => lyrics.syncText?.length);
+        if (syncedLyrics) {
+            const plain = syncedLyrics.text?.split('\n') || [];
+            const synced = syncedLyrics.syncText.map((lyric, index, synced) => {
+                return {
+                    text: lyric.text,
+                    startTime: lyric.timestamp! / 1000,
+                    endTime: (synced.at(index + 1)?.timestamp || 0) / 1000,
+                };
+            });
+            return {plain, synced};
+        } else {
+            const plain = lyrics?.find((lyrics) => lyrics.text)?.text?.split('\n');
+            return plain ? {plain} : undefined;
+        }
+    }
+}
+
+function getThumbnails(picture: IPicture | null): readonly Thumbnail[] | undefined {
+    if (picture) {
+        try {
+            const data = Uint8Array.from(picture.data);
+            const type = picture.format;
+            const blob = new Blob([data], {type});
+            return [{blob, width: 200, height: 200, url: ''}];
+        } catch (err) {
+            logger.error(err);
+        }
+    }
 }

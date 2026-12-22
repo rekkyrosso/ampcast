@@ -12,6 +12,9 @@ const logger = new Logger('lyrics');
 const lyricsCache: Record<string, Lyrics | Promise<Lyrics | null> | null> = {};
 
 export async function getLyrics(item: MediaItem): Promise<Lyrics | null> {
+    if (item.lyrics) {
+        return item.lyrics;
+    }
     const service = getServiceFromSrc(item);
     const src = item.src;
     if (

@@ -5,7 +5,7 @@ import MediaItem from 'types/MediaItem';
 import MediaType from 'types/MediaType';
 import {Logger} from 'utils';
 import {MAX_DURATION} from 'services/constants';
-import countries from 'services/countries';
+import countries from 'services/metadata/countries';
 import {dispatchMetadataChanges} from 'services/metadata';
 import {canScrobbleRadio, setNoScrobbleRadio} from 'services/scrobbleSettings';
 import CoverArt from 'components/CoverArt';

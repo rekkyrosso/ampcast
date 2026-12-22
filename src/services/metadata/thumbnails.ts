@@ -13,7 +13,6 @@ import {getServices} from 'services/mediaServices';
 import theaudiodb from 'services/theaudiodb';
 import youtubeApi from 'services/youtube/youtubeApi';
 import {dispatchMetadataChanges} from './metadataChanges';
-import {getCoverArtFromBlob} from './music-metadata-js';
 
 const logger = new Logger('thumbnails');
 
@@ -40,12 +39,6 @@ export async function findThumbnails(
                 if (videoId) {
                     const video = await youtubeApi.getMediaItem(videoId);
                     return video.thumbnails;
-                }
-            }
-            if (extendedSearch && item.blob) {
-                const thumbnail = await getCoverArtFromBlob(item.blob);
-                if (thumbnail) {
-                    return [thumbnail];
                 }
             }
         }
