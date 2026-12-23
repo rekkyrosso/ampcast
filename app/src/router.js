@@ -9,7 +9,7 @@ export default async function router(req, res, defaultHandler) {
             handleBandcamp(req, res);
         } else if (req.url.startsWith('/soundcloud/oauth/token')) {
             await handleSoundCloudAuth(req, res);
-        } else if (req.url.startsWith('/image?') || req.url.startsWith('/stream?')) {
+        } else if (/^\/(api|image|stream)\?/.test(req.url)) {
             proxyRequest(req, res);
         } else {
             await defaultHandler(req, res);
@@ -67,9 +67,12 @@ function proxyRequest(req, res) {
         return;
     }
 
-    // Adding an extra param seems to help for some reason.
     const targetUrl = new URL(url);
-    targetUrl.searchParams.set('ampcast', 1);
+
+    if (req.url.startsWith('/stream')) {
+        // Adding an extra param seems to help for some reason.
+        targetUrl.searchParams.set('ampcast', 1);
+    }
 
     console.log('PROXY', url);
 

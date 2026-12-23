@@ -299,6 +299,61 @@
         }
     }
 
+    &-maloja {
+        &-border {
+            fill: #280127;
+            stroke: none;
+        }
+                
+        &-color {
+            fill: var(--text-color);
+            stroke: none;
+
+            .light & {
+                fill: var(--grey1-color);
+            }
+        }
+        
+        &-outer {
+            stroke: #280127;
+            fill: var(--text-color);
+
+            .light & {
+                fill: var(--grey1-color);
+            }
+        }
+        
+        &-inner {
+            stroke: #280127;
+            fill: var(--background-color);
+
+            .selected-text & {
+                fill: var(--selected-color-blurred);
+
+                .focus & {
+                    fill: var(--selected-color);
+                }
+            }
+
+            .page-header & {
+                fill: var(--frame-color);
+            }
+        }
+
+        .maloja-connected &,
+        &:not(.show-connectivity) {
+            .icon-maloja {
+                &-color {
+                    fill: #ddc229;
+                }
+                
+                &-outer {
+                    fill: #ddc229;
+                }
+            }
+        }
+    }
+
     &-mixcloud {
         color: #5000ff;
     }

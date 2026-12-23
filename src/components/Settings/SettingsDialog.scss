@@ -1,6 +1,6 @@
 .settings-dialog {
     width: 45em;
-    height: 37.5em; /* For the tallest tab */
+    height: 38em; /* For the tallest tab */
 
     &::backdrop {
         /* This helps with theme editing. */
@@ -56,7 +56,7 @@
         }
     }
 
-    footer.dialog-buttons {
+    .dialog-buttons {
         position: absolute;
         right: 1em;
         bottom: 1em;

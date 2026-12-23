@@ -29,7 +29,7 @@ export function isConnected(): boolean {
 }
 
 export function isLoggedIn(): boolean {
-    return accessToken$.getValue() !== '';
+    return accessToken$.value !== '';
 }
 
 export function observeIsLoggedIn(): Observable<boolean> {

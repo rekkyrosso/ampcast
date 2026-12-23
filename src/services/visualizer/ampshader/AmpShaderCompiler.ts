@@ -181,7 +181,6 @@ export default class AmpShaderCompiler {
                     });
                 } else {
                     const info = gl.getProgramInfoLog(program);
-                    console.log(name, {shader: renderPass.code, common, header});
                     reject(Error(`Could not create shader: ${info}`));
                 }
             };

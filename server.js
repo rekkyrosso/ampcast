@@ -132,6 +132,8 @@ async function handleBundleJs(res, path) {
         'IBROADCAST_CLIENT_ID',
         'LASTFM_API_KEY',
         'LASTFM_API_SECRET',
+        'MALOJA_API_KEY',
+        'MALOJA_HOST',
         'SOUNDCLOUD_CLIENT_ID',
         'SPOTIFY_CLIENT_ID',
         'DISABLED_SERVICES',

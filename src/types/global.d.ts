@@ -9,6 +9,8 @@ declare const __am_dev_token__: string;
 declare const __ib_client_id__: string;
 declare const __lf_api_key__: string;
 declare const __lf_api_secret__: string;
+declare const __maloja_api_key__: string;
+declare const __maloja_host__: string;
 declare const __sc_client_id__: string;
 declare const __sp_client_id__: string;
 declare const __yt_client_id__: string;

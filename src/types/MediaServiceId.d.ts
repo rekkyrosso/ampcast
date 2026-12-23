@@ -19,7 +19,7 @@ export type PersonalMediaServiceId =
     | 'plex'
     | 'subsonic';
 
-export type ScrobblerId = 'lastfm' | 'listenbrainz';
+export type ScrobblerId = 'koito' | 'lastfm' | 'librefm' | 'listenbrainz' | 'maloja';
 
 export type DataServiceId = 'localdb' | ScrobblerId;
 

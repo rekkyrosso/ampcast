@@ -14,7 +14,7 @@ logger.log(`default (total=${defaultAmbientVideos.length})`);
 const visualizers$ = new BehaviorSubject<readonly AmbientVideoVisualizer[]>([]);
 
 export function getVisualizers(): readonly AmbientVideoVisualizer[] {
-    return visualizers$.getValue();
+    return visualizers$.value;
 }
 
 export function observeVisualizers(): Observable<readonly AmbientVideoVisualizer[]> {

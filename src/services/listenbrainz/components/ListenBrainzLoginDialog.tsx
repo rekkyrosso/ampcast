@@ -12,7 +12,7 @@ export default function ListenBrainzLoginDialog(props: DialogProps) {
     const login = useCallback(async (host: string, userName: string, token: string) => {
         const response = await fetch(`https://api.listenbrainz.org/1/validate-token`, {
             headers: {
-                'Content-Type': 'application/json',
+                'Accept': 'application/json',
                 Authorization: `Token ${token}`,
             },
         });

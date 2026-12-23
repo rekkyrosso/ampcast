@@ -18,6 +18,7 @@ export type CredentialsInputProps = Except<
 export default function CredentialsInput({
     locked,
     secret,
+    type = 'text',
     name = '',
     className = '',
     defaultValue = '',
@@ -64,13 +65,11 @@ export default function CredentialsInput({
         }
     }, [label, value, onChange]);
 
-    const handleInput = useCallback(
-        (event: React.InputEvent) => {
-            setValue(event.data);
-            onChange?.(event.data);
-        },
-        [onChange]
-    );
+    const handleInput = useCallback(() => {
+        const value = ref.current!.value;
+        setValue(value);
+        onChange?.(value);
+    }, [onChange]);
 
     return (
         <p className="credentials-input">
@@ -93,7 +92,7 @@ export default function CredentialsInput({
                 <input
                     {...props}
                     className={`${className} ${locked ? 'locked' : ''}`}
-                    type="text"
+                    type={type}
                     name={name}
                     id={id}
                     defaultValue={defaultValue}

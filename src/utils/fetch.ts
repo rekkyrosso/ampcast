@@ -16,6 +16,14 @@ export function anySignal(signals: AbortSignal[]): AbortSignal {
     return controller.signal;
 }
 
+export function canProxy(): boolean {
+    return __target__ === 'docker' || __target__ === 'electron' || __dev__;
+}
+
+export function getProxyUrl(type: 'stream' | 'image' | 'api', url: string): string {
+    return canProxy() ? `${location.origin}/${type}?url=${encodeURIComponent(url)}` : url;
+}
+
 export async function getHeaders(url: string, init?: RequestInit): Promise<Headers> {
     const response = await fetch(url, {method: 'HEAD', ...init});
     if (response.status === 400) {

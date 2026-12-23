@@ -59,14 +59,6 @@ export function canPlayMedia(type: 'audio' | 'video', src: string): Promise<bool
     });
 }
 
-export function canProxy(): boolean {
-    return __target__ === 'docker' || __target__ === 'electron' || __dev__;
-}
-
-export function getProxyUrl(type: 'stream' | 'image', url: string): string {
-    return canProxy() ? `${location.origin}/${type}?url=${encodeURIComponent(url)}` : url;
-}
-
 export function getItemTypeFromSrc(src: string): ItemType {
     const [, type = ''] = src.split(':');
     if (type.includes('artist') || type.includes('user')) {

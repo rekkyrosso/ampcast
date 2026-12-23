@@ -208,8 +208,11 @@ const playabilityByServiceId: Record<
     // Radio only (via lookup services).
     lastfm: Playability.RadioOnly,
     // Not playable.
+    koito: Playability.Never,
+    librefm: Playability.Never,
     localdb: Playability.Never,
     listenbrainz: Playability.Never,
+    maloja: Playability.Never,
 };
 
 export function isPlayableSrc(src: string, immediate?: boolean): boolean {

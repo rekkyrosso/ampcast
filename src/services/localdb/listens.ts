@@ -91,8 +91,11 @@ export async function addListen(state: PlaybackState): Promise<void> {
                 sessionId: session.id,
                 playedAt: Math.floor(state.startedAt / 1000),
                 endedAt: Math.floor(state.endedAt / 1000),
+                koitoScrobbledAt: -1,
                 lastfmScrobbledAt: 0,
+                librefmScrobbledAt: -1,
                 listenbrainzScrobbledAt: 0,
+                malojaScrobbledAt: -1,
             });
         }
     } catch (err) {

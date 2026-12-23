@@ -38,6 +38,9 @@ export default interface MediaItem extends BaseMediaObject {
     readonly release_mbid?: string;
     readonly artist_mbids?: readonly string[];
     readonly caa_mbid?: string; // cover art archive
+    readonly apple_id?: string;
+    readonly spotify_id?: string;
+    readonly soundcloud_id?: string;
     readonly youtube_id?: string;
     // Files.
     readonly fileName?: string;
@@ -86,7 +89,7 @@ export default interface MediaItem extends BaseMediaObject {
         readonly album?: string;
     };
     readonly scrobbleOverride?: 'scrobble' | 'no-scrobble';
-    // For last.fm/ListenBrainz: (partial) link to original source (if any).
+    // For last.fm/ListenBrainz/etc: (partial) link to original source (if any).
     readonly link?: {
         readonly src: string;
         readonly srcs?: readonly string[];

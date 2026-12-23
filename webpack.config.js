@@ -172,6 +172,8 @@ module.exports = (args) => {
                 __ib_client_id__: getEnv('IBROADCAST_CLIENT_ID'),
                 __lf_api_key__: getEnv('LASTFM_API_KEY'),
                 __lf_api_secret__: getEnv('LASTFM_API_SECRET'),
+                __maloja_api_key__: getEnv('MALOJA_API_KEY'),
+                __maloja_host__: getEnv('MALOJA_HOST'),
                 __sc_client_id__: getEnv('SOUNDCLOUD_CLIENT_ID'),
                 __sp_client_id__: getEnv('SPOTIFY_CLIENT_ID'),
                 __yt_client_id__: getEnv('GOOGLE_CLIENT_ID'),
