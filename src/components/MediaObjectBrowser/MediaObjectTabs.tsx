@@ -1,13 +1,12 @@
 import React, {useCallback, useEffect, useMemo, useState} from 'react';
+import {SetFieldType} from 'type-fest';
 import ItemType from 'types/ItemType';
 import MediaObject from 'types/MediaObject';
 import MediaService from 'types/MediaService';
 import MediaSource from 'types/MediaSource';
 import ErrorBox from 'components/Errors/ErrorBox';
-import MediaDetails from 'components/MediaInfo/MediaDetails';
-import MediaInfo from 'components/MediaInfo';
-import Scrollable from 'components/Scrollable';
 import TabList, {TabItem} from 'components/TabList';
+import useMediaInfoTabs from 'components/MediaInfo/useMediaInfoTabs';
 import useFirstValue from 'hooks/useFirstValue';
 import RelatedItems from './RelatedItems';
 import RelatedPlaylists from './RelatedPlaylists';
@@ -21,27 +20,54 @@ export interface MediaObjectTabsProps<T extends MediaObject> {
     onSourceChange?: (source: MediaSource<any> | undefined) => void;
 }
 
+type DefaultTab = {
+    defaultTab: TabItem;
+};
+
 export default function MediaObjectTabs<T extends MediaObject>({
-    service,
-    source,
     item,
     error,
     children,
-    onSourceChange,
+    ...props
 }: MediaObjectTabsProps<T>) {
-    const [currentSource, setCurrentSource] = useState<MediaSource<any> | undefined>(source);
     const initialItem = useFirstValue(item); // Prevent re-renders if the object is updated.
+
+    const defaultTab: TabItem = useMemo(
+        () => ({
+            tab: 'Media',
+            panel: error ? <ErrorBox error={error} reportedBy="MediaObjectBrowser" /> : children,
+            id: 'media',
+        }),
+        [children, error]
+    );
+
+    return initialItem ? (
+        <MediaObjectTabsReady {...props} item={initialItem} defaultTab={defaultTab} />
+    ) : (
+        <MediaObjectTabsLoading label={error ? 'Error' : 'Loading'} defaultTab={defaultTab} />
+    );
+}
+
+function MediaObjectTabsReady<T extends MediaObject>({
+    service,
+    source,
+    item,
+    defaultTab,
+    onSourceChange,
+}: SetFieldType<MediaObjectTabsProps<T>, 'item', T> & DefaultTab) {
+    const [currentSource, setCurrentSource] = useState<MediaSource<any> | undefined>(source);
+    const infoTabs = useMediaInfoTabs({item, scrollable: true});
 
     useEffect(() => {
         onSourceChange?.(currentSource);
     }, [currentSource, onSourceChange]);
 
     const relatedPlaylists = useMemo(() => {
-        return initialItem ? service.createRelatedPlaylistsSource?.(initialItem) : undefined;
-    }, [service, initialItem]);
+        return service.createRelatedPlaylistsSource?.(item);
+    }, [service, item]);
 
     const relatedItems = useMemo(() => {
-        const pager = initialItem ? service.createRelatedItemsPager?.(initialItem) : undefined;
+        const pager = service.createRelatedItemsPager?.(item);
         return pager
             ? {
                   ...source,
@@ -53,64 +79,38 @@ export default function MediaObjectTabs<T extends MediaObject>({
                   },
               }
             : undefined;
-    }, [service, source, initialItem]);
+    }, [service, source, item]);
 
     const tabs: TabItem[] = useMemo(() => {
-        const tabs = [
-            {
-                tab: 'Media',
-                panel: error ? (
-                    <ErrorBox error={error} reportedBy="MediaObjectBrowser" />
-                ) : (
-                    children
+        const tabs = [defaultTab];
+
+        if (relatedPlaylists) {
+            tabs.push({
+                tab: 'Playlists',
+                panel: (
+                    <RelatedPlaylists
+                        service={service}
+                        source={relatedPlaylists}
+                        emptyMessage={
+                            item.itemType === ItemType.Media
+                                ? 'Not featured on any playlists.'
+                                : 'No playlists found.'
+                        }
+                    />
                 ),
-                id: 'media',
-            },
-        ];
-        if (initialItem) {
-            if (relatedPlaylists) {
-                tabs.push({
-                    tab: 'Playlists',
-                    panel: (
-                        <RelatedPlaylists
-                            service={service}
-                            source={relatedPlaylists}
-                            emptyMessage={
-                                initialItem.itemType === ItemType.Media
-                                    ? 'Not featured on any playlists.'
-                                    : 'No playlists found.'
-                            }
-                        />
-                    ),
-                    id: 'playlists',
-                });
-            }
-            if (relatedItems) {
-                tabs.push({
-                    tab: 'Related',
-                    panel: <RelatedItems service={service} source={relatedItems} />,
-                    id: 'related',
-                });
-            }
-            tabs.push(
-                {
-                    tab: 'Info',
-                    panel: (
-                        <Scrollable>
-                            <MediaInfo item={initialItem} />
-                        </Scrollable>
-                    ),
-                    id: 'info',
-                },
-                {
-                    tab: 'Details',
-                    panel: <MediaDetails item={initialItem} />,
-                    id: 'details',
-                }
-            );
+                id: 'playlists',
+            });
         }
+        if (relatedItems) {
+            tabs.push({
+                tab: 'Related',
+                panel: <RelatedItems service={service} source={relatedItems} />,
+                id: 'related',
+            });
+        }
+        tabs.push(...infoTabs);
         return tabs;
-    }, [service, initialItem, children, error, relatedPlaylists, relatedItems]);
+    }, [service, item, defaultTab, relatedPlaylists, relatedItems, infoTabs]);
 
     const handleTabSelect = useCallback(
         (tabId?: string) => {
@@ -138,8 +138,14 @@ export default function MediaObjectTabs<T extends MediaObject>({
         <TabList
             className="media-object-tabs"
             items={tabs}
-            label={error ? 'Error' : item?.title || ''}
+            label={item.title}
             onTabSelect={handleTabSelect}
         />
     );
+}
+
+function MediaObjectTabsLoading({defaultTab, label}: DefaultTab & {label: 'Loading' | 'Error'}) {
+    const tabs: TabItem[] = useMemo(() => [defaultTab], [defaultTab]);
+
+    return <TabList className="media-object-tabs" items={tabs} label={label} />;
 }

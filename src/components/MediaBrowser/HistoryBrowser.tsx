@@ -1,23 +1,12 @@
 import React, {useCallback, useState} from 'react';
 import MediaItem from 'types/MediaItem';
-import MediaListLayout from 'types/MediaListLayout';
 import MediaService from 'types/MediaService';
 import MediaSource from 'types/MediaSource';
+import {listensLayout} from 'components/MediaList/layouts';
 import DatePicker from 'components/DatePicker';
 import PageHeader from './PageHeader';
 import PagedItems from './PagedItems';
 import useHistoryPager from './useHistoryPager';
-
-const defaultLayout: MediaListLayout = {
-    view: 'card',
-    card: {
-        h1: 'Title',
-        h2: 'Artist',
-        h3: 'AlbumAndYear',
-        data: 'ListenDate',
-    },
-    details: ['ListenDate', 'Title', 'Artist', 'Album', 'Duration', 'Genre'],
-};
 
 export interface HistoryBrowserProps {
     service: MediaService;
@@ -58,7 +47,7 @@ export default function HistoryBrowser({
                 service={service}
                 source={source}
                 pager={pager}
-                defaultLayout={defaultLayout}
+                defaultLayout={listensLayout}
                 key={startAt}
             />
         </>

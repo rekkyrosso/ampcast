@@ -1,16 +1,20 @@
 import React, {useId} from 'react';
+import MediaService from 'types/MediaService';
 import useIsLoggedIn from 'hooks/useIsLoggedIn';
-import {PersonalMediaServerSettingsProps} from './PersonalMediaServerSettings';
 import useServerInfo from './useServerInfo';
-import './PersonalMediaServerInfo.scss';
+import './ServerInfo.scss';
 
-export default function PersonalMediaServerInfo({service}: PersonalMediaServerSettingsProps) {
+export interface ServerInfoProps {
+    service: MediaService;
+}
+
+export default function ServerInfo({service}: ServerInfoProps) {
     const id = useId();
     const isLoggedIn = useIsLoggedIn(service);
     const info = useServerInfo(service);
 
     return service.getServerInfo ? (
-        <fieldset className="personal-media-server-info">
+        <fieldset className="server-info">
             <legend>Server Info</legend>
             {isLoggedIn ? (
                 <div className="table-layout">

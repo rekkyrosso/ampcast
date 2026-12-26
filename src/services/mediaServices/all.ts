@@ -11,6 +11,7 @@ import internetRadio from 'services/internetRadio';
 import lastfm from 'services/lastfm';
 import listenbrainz from 'services/listenbrainz';
 import localdb from 'services/localdb';
+import maloja from 'services/maloja';
 import mixcloud from 'services/mixcloud';
 import navidrome from 'services/navidrome';
 import plex from 'services/plex';
@@ -39,6 +40,7 @@ const allServices: readonly MediaService[] = [
     internetRadio,
     lastfm,
     listenbrainz,
+    maloja,
     localdb,
 ];
 

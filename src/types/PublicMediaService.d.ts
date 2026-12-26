@@ -10,4 +10,5 @@ export default interface PublicMediaService extends BaseMediaService {
         StreamingSettings?: React.FC<{service: PublicMediaService}>;
     };
     readonly primaryMediaType?: MediaType;
+    scrobble?: () => void; // TODO: Replace this with a `PlaybackReporter` object.
 }

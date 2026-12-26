@@ -31,7 +31,9 @@ export default function ScrobblingSettings({service: scrobbler}: ScrobblingSetti
         setNoScrobbleService(scrobbler.id, scrobbleSettings);
 
         const scrobblingOptions: Partial<ScrobblerOptions> = {};
-        scrobblingOptions.updateNowPlaying = updateNowPlayingRef.current!.checked;
+        if (scrobbler.updateNowPlaying) {
+            scrobblingOptions.updateNowPlaying = updateNowPlayingRef.current!.checked;
+        }
         scrobblingOptions.scrobbledAt = scrobbledAtRef.current!
             .value as ScrobblerOptions['scrobbledAt'];
         updateScrobblingOptions(scrobbler.id, scrobblingOptions);
@@ -68,18 +70,20 @@ export default function ScrobblingSettings({service: scrobbler}: ScrobblingSetti
                         <option value="endedAt">End time</option>
                     </select>
                 </p>
-                <p>
-                    <input
-                        id={`${id}-update-now-playing`}
-                        type="checkbox"
-                        value="updateNowPlaying"
-                        defaultChecked={canUpdateNowPlaying(scrobbler.id)}
-                        ref={updateNowPlayingRef}
-                    />
-                    <label htmlFor={`${id}-update-now-playing`}>
-                        Update &quot;Now Playing&quot;
-                    </label>
-                </p>
+                {scrobbler.updateNowPlaying ? (
+                    <p>
+                        <input
+                            id={`${id}-update-now-playing`}
+                            type="checkbox"
+                            value="updateNowPlaying"
+                            defaultChecked={canUpdateNowPlaying(scrobbler.id)}
+                            ref={updateNowPlayingRef}
+                        />
+                        <label htmlFor={`${id}-update-now-playing`}>
+                            Update &quot;Now Playing&quot;
+                        </label>
+                    </p>
+                ) : null}
             </fieldset>
             <DialogButtons />
         </form>

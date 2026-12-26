@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react';
-import {defer, map, take, tap} from 'rxjs';
+import {defer, map, mergeMap, take, tap} from 'rxjs';
 import {formatDate} from 'utils';
 import listenbrainzApi from '../listenbrainzApi';
 import listenbrainzSettings from '../listenbrainzSettings';
@@ -13,8 +13,9 @@ export default function useHistoryStart() {
     useEffect(() => {
         if (noStartDate) {
             setStartedAt(serviceStartDate);
-            const subscription = defer(() => listenbrainzApi.getListens({count: 1}))
+            const subscription = defer(() => Promise.resolve())
                 .pipe(
+                    mergeMap(() => listenbrainzApi.getListens({count: 1})),
                     map(({payload}) => formatDate(Number(payload.oldest_listen_ts) * 1000)),
                     tap(
                         (firstScrobbledAt) =>

@@ -1,11 +1,12 @@
 import {Writable} from 'type-fest';
 import ItemType from 'types/ItemType';
 import Action from 'types/Action';
-import DataService from 'types/DataService';
+import Listen from 'types/Listen';
 import MediaItem from 'types/MediaItem';
 import MediaObject from 'types/MediaObject';
-import MediaServiceId from 'types/MediaServiceId';
 import Pager from 'types/Pager';
+import Scrobbler from 'types/Scrobbler';
+import {ScrobblerId} from 'types/MediaServiceId';
 import ServiceType from 'types/ServiceType';
 import actionsStore from 'services/actions/actionsStore';
 import {getTextFromHtml} from 'utils';
@@ -23,21 +24,20 @@ import {
 } from './lastfmAuth';
 import LastFmArtistRadioPager from './LastFmArtistRadioPager';
 import lastfmSettings from './lastfmSettings';
-import {scrobble} from './lastfmScrobbler';
 import lastfmSources, {lastfmScrobbles} from './lastfmSources';
 import Credentials from './components/LastFmCredentials';
 import Login from './components/LastFmLogin';
+import LastFmHistoryPager from './LastFmHistoryPager';
 
-const serviceId: MediaServiceId = 'lastfm';
+const serviceId: ScrobblerId = 'lastfm';
 
-const lastfm: DataService = {
+const lastfm: Scrobbler = {
     id: serviceId,
     name: 'last.fm',
     icon: serviceId,
     url: 'https://www.last.fm',
     credentialsUrl: 'https://www.last.fm/api/account/create',
     serviceType: ServiceType.DataService,
-    canScrobble: true,
     internetRequired: true,
     Components: {Credentials, Login},
     get credentialsLocked(): boolean {
@@ -53,9 +53,11 @@ const lastfm: DataService = {
     addMetadata,
     canStore,
     compareForRating,
+    createHistoryPager,
     createRadioPager,
     scrobble,
     store,
+    updateNowPlaying,
     observeConnecting,
     observeConnectionLogging,
     observeIsLoggedIn,
@@ -97,6 +99,10 @@ function compareForRating<T extends MediaObject>(a: T, b: T): boolean {
 
 function compareString(a: string, b = ''): boolean {
     return localeCompare(a, b) === 0;
+}
+
+function createHistoryPager(from?: number, to?: number): Pager<MediaItem> | undefined {
+    return lastfmApi.fullAccess ? new LastFmHistoryPager('listens', {from, to}) : undefined;
 }
 
 function createRadioPager(item: MediaItem): Pager<MediaItem> {
@@ -155,6 +161,10 @@ async function addMetadata<T extends MediaObject>(item: T): Promise<T> {
     return item;
 }
 
+function scrobble(listens: readonly Listen[]): Promise<void> {
+    return lastfmApi.scrobble(listens);
+}
+
 async function store(item: MediaObject, inLibrary: boolean): Promise<void> {
     if (item.itemType === ItemType.Media) {
         const {title: track, artists = []} = item;
@@ -167,4 +177,8 @@ async function store(item: MediaObject, inLibrary: boolean): Promise<void> {
             });
         }
     }
+}
+
+function updateNowPlaying(item: MediaItem): Promise<void> {
+    return lastfmApi.updateNowPlaying(item);
 }

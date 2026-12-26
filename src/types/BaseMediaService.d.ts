@@ -96,6 +96,7 @@ type BaseMediaService = Auth & {
     getPlayableUrl?: (item: MediaItem) => string;
     getPlaybackData?: (item: MediaItem) => Promise<PlaybackData>;
     getPlaylistByName?: (name: string) => Promise<MediaPlaylist | undefined>;
+    getServerInfo?(): Promise<Record<string, string>>;
     getThumbnailUrl?: (url: string) => string;
     lookup?: (
         artist: string,
@@ -115,7 +116,6 @@ type BaseMediaService = Auth & {
     ) => Promise<void>;
     rate?: (item: MediaObject, rating: number) => Promise<void>;
     removePlaylistItems?: (playlist: MediaPlaylist, items: readonly MediaItem[]) => Promise<void>;
-    scrobble?: () => void;
     store?: (item: MediaObject, inLibrary: boolean) => Promise<void>;
 };
 

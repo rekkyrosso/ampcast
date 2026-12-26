@@ -61,6 +61,17 @@ export const recentlyPlayedTracksLayout: MediaListLayout = {
     extraFields: allMediaItemFields,
 };
 
+export const listensLayout: MediaListLayout = {
+    view: 'card',
+    card: {
+        h1: 'Title',
+        h2: 'Artist',
+        h3: 'AlbumAndYear',
+        data: 'ListenDate',
+    },
+    details: ['ListenDate', 'Title', 'Artist', 'Album', 'Duration', 'Genre'],
+};
+
 export const mostPlayedTracksLayout: MediaListLayout = {
     view: 'card',
     card: {...defaultMediaItemCard, data: 'PlayCount'},

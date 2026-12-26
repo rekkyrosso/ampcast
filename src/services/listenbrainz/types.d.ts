@@ -17,30 +17,30 @@ declare namespace ListenBrainz {
     }
 
     interface ListenMetadata {
-        readonly artist_name: string;
-        readonly track_name: string;
-        readonly release_name?: string;
-        readonly additional_info?: {
-            readonly artist_mbids?: readonly string[];
-            readonly release_group_mbid?: readonly string;
-            readonly release_mbid?: string;
-            readonly recording_mbid?: string;
-            readonly track_mbid?: string;
-            readonly work_mbids?: readonly string[];
-            readonly tracknumber?: number;
-            readonly discnumber?: number;
-            readonly duration?: number;
-            readonly duration_ms?: number;
-            readonly isrc?: string;
-            readonly spotify_id?: string;
-            readonly tags?: string[];
-            readonly media_player?: string;
-            readonly media_player_version?: string;
-            readonly submission_client?: string;
-            readonly submission_client_version?: string;
-            readonly music_service?: string;
-            readonly music_service_name?: string;
-            readonly origin_url?: string;
+        artist_name: string;
+        track_name: string;
+        release_name?: string;
+        additional_info?: {
+            artist_mbids?: readonly string[];
+            release_group_mbid?: readonly string;
+            release_mbid?: string;
+            recording_mbid?: string;
+            track_mbid?: string;
+            work_mbids?: readonly string[];
+            tracknumber?: number;
+            discnumber?: number;
+            duration?: number;
+            duration_ms?: number;
+            isrc?: string;
+            spotify_id?: string;
+            tags?: string[];
+            media_player?: string;
+            media_player_version?: string;
+            submission_client?: string;
+            submission_client_version?: string;
+            music_service?: string;
+            music_service_name?: string;
+            origin_url?: string;
         };
     }
 

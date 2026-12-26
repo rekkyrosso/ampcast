@@ -1,26 +1,16 @@
-import React, {useMemo} from 'react';
+import React from 'react';
 import MediaObject from 'types/MediaObject';
 import TabList from 'components/TabList';
-import MediaInfo, {MediaInfoProps} from './MediaInfo';
-import MediaDetails from './MediaDetails';
+import {MediaInfoProps} from './MediaInfo';
+import useMediaInfoTabs from './useMediaInfoTabs';
 import './MediaInfoTabs.scss';
 
-export default function MediaInfoTabs<T extends MediaObject>({
-    item,
-    scrobblingOptions,
-}: MediaInfoProps<T>) {
-    const tabs = useMemo(() => {
-        return [
-            {
-                tab: 'Info',
-                panel: <MediaInfo item={item} scrobblingOptions={scrobblingOptions} />,
-            },
-            {
-                tab: 'Details',
-                panel: <MediaDetails item={item} />,
-            },
-        ];
-    }, [item, scrobblingOptions]);
+export interface MediaInfoTabsProps<T extends MediaObject> extends MediaInfoProps<T> {
+    scrollable?: boolean;
+}
+
+export default function MediaInfoTabs<T extends MediaObject>(props: MediaInfoTabsProps<T>) {
+    const tabs = useMediaInfoTabs(props);
 
     return <TabList className="media-info-tabs" items={tabs} label="Media info" />;
 }

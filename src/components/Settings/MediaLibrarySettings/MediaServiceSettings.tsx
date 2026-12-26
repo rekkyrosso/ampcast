@@ -48,7 +48,14 @@ export default function MediaServiceSettings({service}: MediaServiceSettingsProp
                 break;
             }
             case ServiceType.DataService: {
-                if (service.canScrobble) {
+                const ServerSettings = service.Components?.ServerSettings;
+                if (ServerSettings) {
+                    tabs.push({
+                        tab: 'Server',
+                        panel: <ServerSettings service={service} />,
+                    });
+                }
+                if (service.scrobble) {
                     tabs.push({
                         tab: 'Scrobbling',
                         panel: <ScrobblingSettings service={service} />,

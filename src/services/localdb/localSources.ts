@@ -25,6 +25,9 @@ import {isRecentListen, observeListens} from './listens';
 import playlists, {LocalPlaylistItem} from './playlists';
 import Bookmarks from './components/Bookmarks';
 import UnscrobbledBrowser from './components/UnscrobbledBrowser';
+import {getService} from 'services/mediaServices';
+import {exists} from 'utils';
+import Scrobbler from 'types/Scrobbler';
 
 const serviceId: MediaServiceId = 'localdb';
 
@@ -194,21 +197,25 @@ const unscrobbled: MediaMultiSource = {
     icon: 'scrobble',
     defaultHidden: true,
     Component: UnscrobbledBrowser as any,
-    sources: [
-        createUnscrobbled('lastfm', 'last.fm'),
-        createUnscrobbled('listenbrainz', 'ListenBrainz'),
-    ],
+    get sources() {
+        // Use a getter because the services will probably not be loaded.
+        const scrobblerIds: ScrobblerId[] = ['lastfm', 'listenbrainz', 'maloja'];
+        return scrobblerIds
+            .map((id) => getService<Scrobbler>(id))
+            .filter(exists)
+            .map((service) => createUnscrobbled(service));
+    },
 };
 
 const localSources: readonly AnyMediaSource[] = [localPlaylists, bookmarks, unscrobbled];
 
 export default localSources;
 
-function createUnscrobbled(scrobblerId: ScrobblerId, title: string): MediaSource<MediaItem> {
+function createUnscrobbled(scrobbler: Scrobbler): MediaSource<MediaItem> {
     return {
-        id: `${serviceId}/${scrobblerId}/unscrobbled`,
+        id: `${serviceId}/${scrobbler.id}/unscrobbled`,
         sourceId: `${serviceId}/unscrobbled`,
-        title,
+        title: scrobbler.name,
         icon: 'scrobble',
         itemType: ItemType.Media,
         primaryItems: {
@@ -229,11 +236,13 @@ function createUnscrobbled(scrobblerId: ScrobblerId, title: string): MediaSource
         },
 
         search(): Pager<Listen> {
-            const scrobbledAt = `${scrobblerId}ScrobbledAt` as keyof Listen;
             return new ObservablePager(
                 observeListens().pipe(
                     map((listens) =>
-                        listens.filter((listen) => !listen[scrobbledAt] && isRecentListen(listen))
+                        listens.filter(
+                            (listen) =>
+                                listen[`${scrobbler.id}ScrobbledAt`] === 0 && isRecentListen(listen)
+                        )
                     )
                 ),
                 {passive: true}

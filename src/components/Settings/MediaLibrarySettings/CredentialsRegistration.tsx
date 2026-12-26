@@ -19,12 +19,12 @@ export default function CredentialsRegistration({
         <div className="note credentials-locked">
             <p>Configured on your server.</p>
         </div>
-    ) : (
+    ) : url ? (
         <fieldset className="credentials-registration" disabled={disabled}>
             <legend>Registration</legend>
             <p>
                 <ExternalLink icon={icon} href={url} />
             </p>
         </fieldset>
-    );
+    ) : null;
 }

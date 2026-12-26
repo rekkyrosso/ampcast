@@ -5,20 +5,28 @@ import Listen from 'types/Listen';
 import MediaItem from 'types/MediaItem';
 import MediaObject from 'types/MediaObject';
 import MediaPlaylist from 'types/MediaPlaylist';
+import {ScrobblerId} from 'types/MediaServiceId';
 import MediaType from 'types/MediaType';
-import {Logger, chunk, getMediaObjectId, partition} from 'utils';
+import {Logger, chunk, getMediaObjectId, getProxyUrl, partition} from 'utils';
 import {dispatchMetadataChanges} from 'services/metadata';
 import {canScrobbleTrack, getScrobbledAt, getScrobbleAs} from 'services/scrobbleSettings';
 import {getService} from 'services/mediaServices';
 import listenbrainzSettings from './listenbrainzSettings';
 
-const logger = new Logger('listenbrainzApi');
-
 export class ListenBrainzApi {
-    private readonly apiHost = 'https://api.listenbrainz.org/1';
     private readonly webHost = 'https://musicbrainz.org';
     private rateLimitRemainingCalls = 2;
     private rateLimitResetTime = 0;
+    private logger: Logger;
+
+    constructor(
+        readonly host = 'https://api.listenbrainz.org/1',
+        private readonly settings: {userName: string; token: string} = listenbrainzSettings,
+        private readonly proxy?: boolean,
+        id?: ScrobblerId
+    ) {
+        this.logger = new Logger(`${id ? id + '/' : ''}listenbrainzApi`);
+    }
 
     async store(item: MediaItem, inLibrary: boolean): Promise<void> {
         if (item.recording_msid || item.recording_mbid) {
@@ -163,7 +171,7 @@ export class ListenBrainzApi {
 
             return isArray ? enhancedItems : enhancedItems[0];
         } catch (err) {
-            logger.error(err);
+            this.logger.error(err);
             return lookup;
         }
     }
@@ -218,7 +226,7 @@ export class ListenBrainzApi {
         name: string,
         {description = '', isPublic, items = []}: CreatePlaylistOptions<T> = {}
     ): Promise<{playlist_mbid: string}> {
-        const userName = listenbrainzSettings.userName;
+        const userName = this.userName;
         items = await this.addMetadata(items);
         items = items.filter((item) => item.recording_mbid);
         return this.post('playlist/create', {
@@ -238,7 +246,7 @@ export class ListenBrainzApi {
     }
 
     async editPlaylist(playlist: MediaPlaylist): Promise<void> {
-        const userName = listenbrainzSettings.userName;
+        const userName = this.userName;
         const playlist_mbid = getMediaObjectId(playlist);
         await this.post(`playlist/edit/${playlist_mbid}`, {
             playlist: {
@@ -269,7 +277,7 @@ export class ListenBrainzApi {
                 params.recording_msids = recording_msids;
             }
             const {feedback} = await this.post<ListenBrainz.User.UserRecordingsFeedbackResponse>(
-                `feedback/user/${listenbrainzSettings.userName}/get-feedback-for-recordings`,
+                `feedback/user/${this.userName}/get-feedback-for-recordings`,
                 params
             );
             return items.map(
@@ -294,7 +302,7 @@ export class ListenBrainzApi {
         const {
             payload: {listening_activity},
         } = await this.get<ListenBrainz.Stats.ListeningActivityResponse>(
-            `stats/user/${listenbrainzSettings.userName}/listening-activity`,
+            `stats/user/${this.userName}/listening-activity`,
             {range}
         );
         return listening_activity;
@@ -303,23 +311,21 @@ export class ListenBrainzApi {
     async getListenCount(): Promise<number> {
         const {
             payload: {count},
-        } = await this.get<ListenBrainz.User.ListenCount>(
-            `user/${listenbrainzSettings.userName}/listen-count`
-        );
+        } = await this.get<ListenBrainz.User.ListenCount>(`user/${this.userName}/listen-count`);
         return count;
     }
 
     async getListens(params?: ListenBrainz.User.ListensParams): Promise<ListenBrainz.User.Listens> {
         const result = await this.get<ListenBrainz.User.Listens>(
-            `user/${listenbrainzSettings.userName}/listens`,
+            `user/${this.userName}/listens`,
             params
         );
         return result;
     }
 
-    async scrobble(items: Listen[]): Promise<void> {
+    async scrobble(items: readonly Listen[]): Promise<void> {
         if (items.length > 0) {
-            logger.log(
+            this.logger.log(
                 'scrobble',
                 items.map((item) => item.src)
             );
@@ -336,7 +342,7 @@ export class ListenBrainzApi {
     async updateNowPlaying(item: MediaItem): Promise<void> {
         try {
             if (canScrobbleTrack('listenbrainz', item)) {
-                logger.log('updateNowPlaying', item.src);
+                this.logger.log('updateNowPlaying', item.src);
                 await this.post(`submit-listens`, {
                     listen_type: 'playing_now',
                     payload: [
@@ -347,8 +353,8 @@ export class ListenBrainzApi {
                 });
             }
         } catch (err) {
-            logger.log('Failed to update "Now playing":', item?.src);
-            logger.error(err);
+            this.logger.log('Failed to update "Now playing":', item?.src);
+            this.logger.error(err);
         }
     }
 
@@ -371,7 +377,11 @@ export class ListenBrainzApi {
     }
 
     private get token(): string {
-        return listenbrainzSettings.token;
+        return this.settings.token;
+    }
+
+    private get userName(): string {
+        return this.settings.userName;
     }
 
     private createPlaylistTrack(item: MediaItem) {
@@ -415,7 +425,9 @@ export class ListenBrainzApi {
             path = path.slice(1);
         }
 
-        const response = await window.fetch(`${this.apiHost}/${path}`, init);
+        const url = `${this.host}/${path}`;
+
+        const response = await fetch(this.proxy ? getProxyUrl('api', url) : url, init);
 
         if (!response.ok) {
             throw response;
@@ -430,8 +442,8 @@ export class ListenBrainzApi {
                 Date.now() + (Number(headers.get('x-ratelimit-reset-in')) || 1) * 1000;
         }
 
-        if (this.rateLimitRemainingCalls < 5) {
-            logger.log({
+        if (this.rateLimitResetTime && this.rateLimitRemainingCalls < 5) {
+            this.logger.info({
                 rateLimitRemainingCalls: this.rateLimitRemainingCalls,
                 rateLimitReset: new Date(this.rateLimitResetTime).toISOString(),
             });
@@ -441,14 +453,13 @@ export class ListenBrainzApi {
     }
 
     private getScrobbleParams(item: MediaItem): ListenBrainz.ListenMetadata {
-        type Mutable<T> = {-readonly [P in keyof T]: T[P]};
-        const info: Mutable<ListenBrainz.ListenMetadata['additional_info']> = {
+        const info: ListenBrainz.ListenMetadata['additional_info'] = {
             media_player: __app_name__,
             media_player_version: __app_version__,
             submission_client: __app_name__,
         };
         if (item.duration) {
-            info.duration = Math.round(item.duration);
+            info.duration_ms = Math.floor(item.duration * 1000);
         }
         if (item.track) {
             info.tracknumber = item.track;
@@ -523,7 +534,7 @@ export class ListenBrainzApi {
             }
         }
         const {title, artist, album} = getScrobbleAs(item);
-        const params: Mutable<ListenBrainz.ListenMetadata> = {
+        const params: ListenBrainz.ListenMetadata = {
             track_name: title,
             artist_name: artist,
             additional_info: info,

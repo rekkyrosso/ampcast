@@ -20,7 +20,6 @@ import MediaSourceLabel from 'components/MediaSources/MediaSourceLabel';
 import TextBox from 'components/TextBox';
 import Time from 'components/Time';
 import ScrobblingOptions from './ScrobblingOptions';
-import useActiveItem from './useActiveItem';
 import './MediaInfo.scss';
 
 export interface MediaInfoProps<T extends MediaObject> {
@@ -32,23 +31,21 @@ export default function MediaInfo<T extends MediaObject>({
     item,
     scrobblingOptions,
 }: MediaInfoProps<T>) {
-    const activeItem = useActiveItem(item, true) as any; // TODO: Why?
-
     switch (item.itemType) {
         case ItemType.Media:
-            return <MediaItemInfo item={activeItem} scrobblingOptions={scrobblingOptions} />;
+            return <MediaItemInfo item={item} scrobblingOptions={scrobblingOptions} />;
 
         case ItemType.Artist:
-            return <ArtistInfo item={activeItem} />;
+            return <ArtistInfo item={item} />;
 
         case ItemType.Album:
-            return <AlbumInfo item={activeItem} />;
+            return <AlbumInfo item={item} />;
 
         case ItemType.Playlist:
-            return <PlaylistInfo item={activeItem} />;
+            return <PlaylistInfo item={item} />;
 
         case ItemType.Folder:
-            return <FolderInfo item={activeItem} />;
+            return <FolderInfo item={item} />;
     }
 }
 

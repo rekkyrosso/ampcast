@@ -22,6 +22,7 @@ export interface LoginDialogProps extends DialogProps {
     password?: string;
     helpUrl?: string;
     hostRequired?: boolean;
+    userRequired?: boolean;
     userLabel?: string;
     passwordLabel?: string;
     login: (
@@ -39,6 +40,7 @@ export default function LoginDialog({
     password,
     helpUrl,
     hostRequired,
+    userRequired = true,
     userLabel = 'User',
     passwordLabel = 'Password',
     login,
@@ -63,8 +65,8 @@ export default function LoginDialog({
     const submit = useCallback(async () => {
         try {
             const host = hostRef.current?.value.trim().replace(/\/+$/, '') || '';
-            const userName = useProxy ? '' : userNameRef.current!.value.trim();
-            const password = useProxy ? '' : passwordRef.current!.value.trim();
+            const userName = useProxy ? '' : userNameRef.current?.value.trim() || '';
+            const password = useProxy ? '' : passwordRef.current?.value.trim() || '';
 
             // Save for auto-completion.
             if (hostRequired && 'host' in settings) {
@@ -73,7 +75,7 @@ export default function LoginDialog({
             if ('useManualLogin' in settings) {
                 settings.useManualLogin = !useProxy;
             }
-            if ('userName' in settings) {
+            if (userRequired && 'userName' in settings) {
                 settings.userName = userName;
             }
             if (ampcastElectron && settings.savePassword) {
@@ -100,7 +102,7 @@ export default function LoginDialog({
                 );
             }
         }
-    }, [settings, onBeforeLogin, login, useProxy, hostRequired]);
+    }, [settings, onBeforeLogin, login, useProxy, hostRequired, userRequired]);
 
     const handleSubmit = useCallback(
         (event: React.SubmitEvent) => {
@@ -186,21 +188,23 @@ export default function LoginDialog({
                             />
                         </p>
                     ) : null}
-                    <p>
-                        <label htmlFor={`${serviceId}-username`}>{userLabel}:</label>
-                        <input
-                            type="text"
-                            id={`${serviceId}-username`}
-                            name={`${serviceId}-username`}
-                            defaultValue={initialUseProxy ? '' : settings.userName}
-                            disabled={useProxy}
-                            spellCheck={false}
-                            autoComplete={useProxy ? 'off' : `section-${serviceId} username`}
-                            autoCapitalize="off"
-                            required
-                            ref={userNameRef}
-                        />
-                    </p>
+                    {userRequired ? (
+                        <p>
+                            <label htmlFor={`${serviceId}-username`}>{userLabel}:</label>
+                            <input
+                                type="text"
+                                id={`${serviceId}-username`}
+                                name={`${serviceId}-username`}
+                                defaultValue={initialUseProxy ? '' : settings.userName}
+                                disabled={useProxy}
+                                spellCheck={false}
+                                autoComplete={useProxy ? 'off' : `section-${serviceId} username`}
+                                autoCapitalize="off"
+                                required
+                                ref={userNameRef}
+                            />
+                        </p>
+                    ) : null}
                     <p>
                         <label htmlFor={`${serviceId}-password`}>{passwordLabel}:</label>
                         <input

@@ -1,9 +1,9 @@
 import {useEffect, useState} from 'react';
 import {defer} from 'rxjs';
-import PersonalMediaService from 'types/PersonalMediaService';
+import MediaService from 'types/MediaService';
 import useIsLoggedIn from 'hooks/useIsLoggedIn';
 
-export default function useServerInfo(service: PersonalMediaService) {
+export default function useServerInfo(service: MediaService) {
     const isLoggedIn = useIsLoggedIn(service);
     const [serverInfo, setServerInfo] = useState<Record<string, string>>({});
 

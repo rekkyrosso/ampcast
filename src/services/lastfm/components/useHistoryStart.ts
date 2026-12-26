@@ -18,8 +18,9 @@ export default function useHistoryStart() {
     useEffect(() => {
         if (noStartDate) {
             setStartedAt(serviceStartDate);
-            const subscription = defer(() => lastfmApi.getUserInfo())
+            const subscription = defer(() => Promise.resolve())
                 .pipe(
+                    mergeMap(() => lastfmApi.getUserInfo()),
                     map((info) => Number(info.user.playcount)),
                     mergeMap((playCount) =>
                         playCount ? of(playCount) : throwError(() => Error('No history.'))

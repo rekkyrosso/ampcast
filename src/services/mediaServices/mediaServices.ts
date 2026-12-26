@@ -23,6 +23,7 @@ import MediaService from 'types/MediaService';
 import MediaServiceId from 'types/MediaServiceId';
 import PersonalMediaService from 'types/PersonalMediaService';
 import PublicMediaService from 'types/PublicMediaService';
+import Scrobbler from 'types/Scrobbler';
 import ServiceType from 'types/ServiceType';
 import {loadLibrary, Logger} from 'utils';
 import {isServiceDisabled} from './buildConfig';
@@ -123,7 +124,7 @@ export function getPublicMediaServices(): readonly PublicMediaService[] {
 }
 
 export function getScrobblers(): readonly DataService[] {
-    return getDataServices().filter((service) => service.canScrobble);
+    return getDataServices().filter((service) => service.scrobble);
 }
 
 export function getService<T extends MediaService>(serviceId: string): T | undefined {
@@ -257,8 +258,8 @@ export function isPublicMediaService(service: MediaService): service is PublicMe
     return isMediaServiceType(service, ServiceType.PublicMedia);
 }
 
-export function isScrobbler(service: MediaService): boolean {
-    return isDataService(service) && !!service.canScrobble;
+export function isScrobbler(service: MediaService): service is Scrobbler {
+    return isDataService(service) && 'scrobble' in service;
 }
 
 export async function waitForLogin(

@@ -1,5 +1,6 @@
 import type {Observable} from 'rxjs';
 import {distinctUntilChanged, map, startWith} from 'rxjs';
+import DataService from 'types/DataService';
 import LinearType from 'types/LinearType';
 import MediaItem from 'types/MediaItem';
 import MediaService from 'types/MediaService';
@@ -78,8 +79,13 @@ export function setNoScrobbleRadio(src: string, noScrobble: boolean): void {
 }
 
 export function canUpdateNowPlaying(scrobblerId: ScrobblerId): boolean {
-    const settings = storage.getJson('options', {} as ScrobblerOptionsSettings);
-    return settings[scrobblerId]?.updateNowPlaying ?? true;
+    const service = getService<DataService>(scrobblerId);
+    if (service?.updateNowPlaying) {
+        const settings = storage.getJson('options', {} as ScrobblerOptionsSettings);
+        return settings[scrobblerId]?.updateNowPlaying ?? true;
+    } else {
+        return false;
+    }
 }
 
 export function observeCanUpdateNowPlaying(scrobblerId: ScrobblerId): Observable<boolean> {

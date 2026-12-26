@@ -37,7 +37,7 @@ export class LastFmApi {
         return md5(text + secret);
     }
 
-    async scrobble(items: Listen[]): Promise<void> {
+    async scrobble(items: readonly Listen[]): Promise<void> {
         if (items.length > 0) {
             logger.log(
                 'scrobble',

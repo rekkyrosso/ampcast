@@ -85,6 +85,7 @@ const ibroadcast: PersonalMediaService = {
     loadLibrary,
     lookup,
     rate,
+    scrobble,
     observeConnecting,
     observeConnectionLogging,
     observeIsLoggedIn,
@@ -93,7 +94,6 @@ const ibroadcast: PersonalMediaService = {
     login,
     logout,
     reconnect,
-    scrobble,
 };
 
 export default ibroadcast;

@@ -3,7 +3,6 @@ import ItemType from 'types/ItemType';
 import MediaObject from 'types/MediaObject';
 import Button from 'components/Button';
 import Dialog, {DialogProps, showDialog} from 'components/Dialog';
-import useFirstValue from 'hooks/useFirstValue';
 import MediaInfoTabs from './MediaInfoTabs';
 import NavigationButton from './NavigationButton';
 import useMediaInfoDialog from './useMediaInfoDialog';
@@ -34,16 +33,15 @@ export default function MediaInfoDialog<T extends MediaObject>({
     ...props
 }: MediaInfoDialogProps<T>) {
     const ref = useRef<HTMLDialogElement>(null);
-    const initialItem = useFirstValue(item);
-    const title = useTitle(initialItem);
+    const title = useTitle(item);
     useMediaInfoDialog(ref);
 
     return (
         <Dialog {...props} className="media-info-dialog" icon="info" title={title} ref={ref}>
             <form method="dialog">
-                <MediaInfoTabs item={initialItem} scrobblingOptions={scrobblingOptions} />
+                <MediaInfoTabs item={item} scrobblingOptions={scrobblingOptions} />
                 <footer className="dialog-buttons">
-                    {allowNavigation ? <NavigationButton item={initialItem} /> : null}
+                    {allowNavigation ? <NavigationButton item={item} /> : null}
                     <Button>Close</Button>
                 </footer>
             </form>

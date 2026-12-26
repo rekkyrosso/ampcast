@@ -95,7 +95,7 @@ export async function addListen(state: PlaybackState): Promise<void> {
                 lastfmScrobbledAt: 0,
                 librefmScrobbledAt: -1,
                 listenbrainzScrobbledAt: 0,
-                malojaScrobbledAt: -1,
+                malojaScrobbledAt: 0,
             });
         }
     } catch (err) {

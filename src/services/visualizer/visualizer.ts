@@ -253,7 +253,7 @@ function getNextVisualizer(reason: NextVisualizerReason): Visualizer {
                         currentFavorite
                     );
                 }
-                const loadedFavorites = favorites.filter((favorite) =>
+                const loadedFavorites = supportedFavorites.filter((favorite) =>
                     isVisualizerLoaded(favorite)
                 );
                 if (loadedFavorites.length === 0) {

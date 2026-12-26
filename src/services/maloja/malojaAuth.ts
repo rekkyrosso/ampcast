@@ -1,16 +1,20 @@
 import type {Observable} from 'rxjs';
-import {BehaviorSubject, Subject, distinctUntilChanged} from 'rxjs';
+import {BehaviorSubject, Subject, distinctUntilChanged, filter, map, mergeMap} from 'rxjs';
 import {Logger} from 'utils';
 import {getReadableErrorMessage} from 'services/errors';
-import {showCredentialsDialog} from 'components/Settings/MediaLibrarySettings/CredentialsDialog';
+import {showMalojaLoginDialog} from './components/MalojaLoginDialog';
 import malojaApi from './malojaApi';
 import malojaSettings from './malojaSettings';
 
 const logger = new Logger('malojaAuth');
 
-const isLoggedIn$ = new BehaviorSubject(false);
+const apiKey$ = new BehaviorSubject('');
 const connecting$ = new BehaviorSubject(false);
 const connectionLogging$ = new Subject<string>();
+
+function observeApiKey(): Observable<string> {
+    return apiKey$.pipe(distinctUntilChanged());
+}
 
 export function observeConnecting(): Observable<boolean> {
     return connecting$.pipe(distinctUntilChanged());
@@ -21,15 +25,18 @@ export function observeConnectionLogging(): Observable<string> {
 }
 
 export function isConnected(): boolean {
-    return !!malojaSettings.connectedAt;
+    return !!malojaSettings.apiKey;
 }
 
 export function isLoggedIn(): boolean {
-    return isLoggedIn$.value;
+    return apiKey$.value !== '';
 }
 
 export function observeIsLoggedIn(): Observable<boolean> {
-    return isLoggedIn$.pipe(distinctUntilChanged());
+    return observeApiKey().pipe(
+        map((apiKey) => apiKey !== ''),
+        distinctUntilChanged()
+    );
 }
 
 export async function login(): Promise<void> {
@@ -37,10 +44,12 @@ export async function login(): Promise<void> {
         logger.log('connect');
         try {
             connectionLogging$.next('');
-            await showCredentialsDialog('maloja');
-            const isLoggedIn = await checkConnection();
-            isLoggedIn$.next(isLoggedIn);
-            malojaSettings.connectedAt = isLoggedIn ? Date.now() : 0;
+            const returnValue = await showMalojaLoginDialog();
+            if (returnValue) {
+                const {apiKey} = JSON.parse(returnValue);
+                malojaSettings.apiKey = apiKey;
+                apiKey$.next(apiKey);
+            }
         } catch (err) {
             logger.error(err);
             connectionLogging$.next(`Failed to connect: '${getReadableErrorMessage(err)}'`);
@@ -50,33 +59,32 @@ export async function login(): Promise<void> {
 
 export async function logout(): Promise<void> {
     logger.log('disconnect');
-    malojaSettings.connectedAt = 0;
-    isLoggedIn$.next(false);
+    malojaSettings.apiKey = '';
+    apiKey$.next('');
 }
 
 export async function reconnect(): Promise<void> {
-    const isLoggedIn = await checkConnection();
-    isLoggedIn$.next(isLoggedIn);
+    const apiKey = malojaSettings.apiKey;
+    if (apiKey) {
+        connecting$.next(true);
+        apiKey$.next(apiKey);
+    }
 }
 
-async function checkConnection(): Promise<boolean> {
+observeApiKey()
+    .pipe(
+        filter((apiKey) => !!apiKey),
+        mergeMap(() => checkConnection())
+    )
+    .subscribe(logger);
+
+async function checkConnection(): Promise<void> {
     try {
-        const host = malojaSettings.host;
-        const apiKey = await malojaSettings.getApiKey();
-        if (host && apiKey) {
-            connecting$.next(true);
-            await malojaApi.test(host, apiKey);
-            return true;
-        } else {
-            return false;
-        }
+        const {host, apiKey} = malojaSettings;
+        await malojaApi.test(host, apiKey);
     } catch (err: any) {
-        if (err.status === 401) {
-            connectionLogging$.next('Not authorized');
-        } else {
-            logger.error(err);
-        }
-        return false;
+        connectionLogging$.next('Not authorized');
+        connectionLogging$.next(`Failed to connect: '${getReadableErrorMessage(err)}'`);
     } finally {
         connecting$.next(false);
     }

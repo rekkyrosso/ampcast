@@ -16,6 +16,6 @@ export default interface PersonalMediaService
     readonly isLibraryLoading?: boolean;
     observeIsLibraryLoading?(this: unknown): Observable<boolean>;
     getLibraries?(this: unknown): Promise<readonly PersonalMediaLibrary[]>;
-    getServerInfo?(this: unknown): Promise<Record<string, string>>;
     loadLibrary?(this: unknown): Promise<void>;
+    scrobble?: () => void; // TODO: Replace this with a `PlaybackReporter` object.
 }

@@ -1,12 +1,14 @@
 import Action from 'types/Action';
 import CreatePlaylistOptions from 'types/CreatePlaylistOptions';
 import ItemType from 'types/ItemType';
+import Listen from 'types/Listen';
 import MediaItem from 'types/MediaItem';
 import MediaObject from 'types/MediaObject';
 import MediaPlaylist from 'types/MediaPlaylist';
-import MediaServiceId from 'types/MediaServiceId';
+import Pager from 'types/Pager';
+import Scrobbler from 'types/Scrobbler';
+import {ScrobblerId} from 'types/MediaServiceId';
 import ServiceType from 'types/ServiceType';
-import DataService from 'types/DataService';
 import {dispatchMetadataChanges} from 'services/metadata';
 import SimplePager from 'services/pagers/SimplePager';
 import listenbrainzApi from './listenbrainzApi';
@@ -20,22 +22,21 @@ import {
     logout,
     reconnect,
 } from './listenbrainzAuth';
-import {scrobble} from './listenbrainzScrobbler';
 import listenbrainzSources, {
     createSourceFromPin,
     listenbrainzPlaylists,
     listenbrainzScrobbles,
 } from './listenbrainzSources';
+import ListenBrainzHistoryPager from './ListenBrainzHistoryPager';
 
-const serviceId: MediaServiceId = 'listenbrainz';
+const serviceId: ScrobblerId = 'listenbrainz';
 
-const listenbrainz: DataService = {
+const listenbrainz: Scrobbler = {
     serviceType: ServiceType.DataService,
     id: serviceId,
     name: 'ListenBrainz',
     icon: serviceId,
     url: 'https://listenbrainz.org',
-    canScrobble: true,
     internetRequired: true,
     root: listenbrainzScrobbles,
     sources: listenbrainzSources,
@@ -49,11 +50,13 @@ const listenbrainz: DataService = {
     canPin,
     canStore,
     compareForRating,
+    createHistoryPager,
     createPlaylist,
     createSourceFromPin,
     editPlaylist,
     scrobble,
     store,
+    updateNowPlaying,
     observeConnecting,
     observeConnectionLogging,
     observeIsLoggedIn,
@@ -92,6 +95,10 @@ function compareForRating<T extends MediaObject>(a: T, b: T): boolean {
     return listenbrainzApi.compareForRating(a, b);
 }
 
+function createHistoryPager(min_ts?: number, max_ts?: number): Pager<MediaItem> {
+    return new ListenBrainzHistoryPager('listens', {min_ts, max_ts}, true);
+}
+
 async function addToPlaylist<T extends MediaItem>(
     playlist: MediaPlaylist,
     items: readonly T[]
@@ -118,8 +125,16 @@ async function editPlaylist(playlist: MediaPlaylist): Promise<MediaPlaylist> {
     return playlist;
 }
 
+function scrobble(listens: readonly Listen[]): Promise<void> {
+    return listenbrainzApi.scrobble(listens);
+}
+
 async function store(item: MediaObject, inLibrary: boolean): Promise<void> {
     if (canStore(item)) {
         await listenbrainzApi.store(item as MediaItem, inLibrary);
     }
+}
+
+function updateNowPlaying(item: MediaItem): Promise<void> {
+    return listenbrainzApi.updateNowPlaying(item);
 }

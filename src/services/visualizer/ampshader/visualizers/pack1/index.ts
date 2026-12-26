@@ -366,11 +366,6 @@ const presets: AmpShaderVisualizer[] = [
         shader: mandelKoch,
     },
     {
-        id: 'XsXXDn',
-        name: 'Creation by Silexars / Danilo Guanabara',
-        shader: creation,
-    },
-    {
         id: 'MdXGz4',
         name: 'Nautilus by weyland',
         shader: nautilus,
@@ -760,10 +755,16 @@ const presets: AmpShaderVisualizer[] = [
         name: 'musical dandelions by orblivius',
         shader: musicalDandelions,
     },
+    {
+        id: 'XsXXDn',
+        name: 'Creation by Silexars / Danilo Guanabara',
+        externalUrl: 'https://noisehack.com/build-music-visualizer-web-audio-api/',
+        shader: creation,
+    },
 ].map(({id, shader, ...props}) => ({
     ...props,
     providerId: 'ampshader',
-    externalUrl: `https://www.shadertoy.com/view/${id}`,
+    externalUrl: props.externalUrl || `https://www.shadertoy.com/view/${id}`,
     config: {
         Image: {
             code: shader,
