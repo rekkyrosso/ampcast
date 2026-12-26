@@ -4,14 +4,15 @@ import ServiceType from 'types/ServiceType';
 import {isMiniPlayer, Logger} from 'utils';
 import {addListen} from 'services/localdb/listens';
 import {isScrobbler, observeMediaServices} from 'services/mediaServices';
-import {observePlaybackEnd} from './playback';
+import {observePlaybackEnd} from '../playback';
+import registerPlaybackReporter from './registerPlaybackReporter';
 import registerScrobbler from './registerScrobbler';
-
-const logger = new Logger('mediaPlayback/scrobbler');
 
 const registeredServices: Record<string, boolean> = {};
 
 if (!isMiniPlayer) {
+    const logger = new Logger('registerScrobblers');
+
     observePlaybackEnd()
         .pipe(mergeMap((state) => addListen(state)))
         .subscribe(logger);
@@ -27,6 +28,7 @@ if (!isMiniPlayer) {
 function registerService(service: MediaService): void {
     if (!registeredServices[service.id]) {
         registeredServices[service.id] = true;
+
         switch (service.serviceType) {
             case ServiceType.DataService:
                 if (isScrobbler(service)) {
@@ -34,10 +36,10 @@ function registerService(service: MediaService): void {
                 }
                 break;
 
-            case ServiceType.PublicMedia:
-            case ServiceType.PersonalMedia:
-                service.scrobble?.();
-                break;
+            default:
+                if (service.playbackReporter) {
+                    registerPlaybackReporter(service.playbackReporter);
+                }
         }
     }
 }

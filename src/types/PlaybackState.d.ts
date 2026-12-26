@@ -1,3 +1,4 @@
+import {SetFieldType} from 'type-fest';
 import PlaylistItem from './PlaylistItem';
 
 export default interface PlaybackState {
@@ -10,3 +11,5 @@ export default interface PlaybackState {
     readonly playbackId: string;
     readonly miniPlayer: boolean; // State comes from miniPlayer.
 }
+
+export type LoadedPlaybackState = SetFieldType<PlaybackState, 'currentItem', PlaylistItem>;

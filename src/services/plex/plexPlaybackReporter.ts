@@ -1,12 +1,41 @@
-import MediaItem from 'types/MediaItem';
+import PlaybackReporter from 'types/PlaybackReporter';
+import PlaylistItem from 'types/PlaylistItem';
 import {Logger} from 'utils';
 import plexApi from './plexApi';
 
-const logger = new Logger('plexReporting');
+const logger = new Logger('plexPlaybackReporter');
+
+const plexPlaybackReporter: PlaybackReporter = {
+    match(item) {
+        return !!item.src.startsWith('plex:');
+    },
+
+    onStart({currentItem}) {
+        reportStart(currentItem);
+    },
+
+    onStop({currentItem}) {
+        reportStop(currentItem);
+    },
+
+    onPause({currentItem, currentTime}) {
+        reportProgress(currentItem, currentTime, 'paused');
+    },
+
+    onResume({currentItem, currentTime}) {
+        reportProgress(currentItem, currentTime, 'playing');
+    },
+
+    onProgress({currentItem, currentTime, paused}) {
+        reportProgress(currentItem, currentTime, paused ? 'paused' : 'playing');
+    },
+};
+
+export default plexPlaybackReporter;
 
 let mainPlayQueueItemID = 0;
 
-export async function reportStart(item: MediaItem): Promise<void> {
+async function reportStart(item: PlaylistItem): Promise<void> {
     try {
         if (!item.plex?.playQueueItemID) {
             mainPlayQueueItemID = 0;
@@ -19,7 +48,7 @@ export async function reportStart(item: MediaItem): Promise<void> {
     }
 }
 
-export async function reportStop(item: MediaItem): Promise<void> {
+async function reportStop(item: PlaylistItem): Promise<void> {
     try {
         await reportState(item, 'stopped');
     } catch (err) {
@@ -27,8 +56,8 @@ export async function reportStop(item: MediaItem): Promise<void> {
     }
 }
 
-export async function reportProgress(
-    item: MediaItem,
+async function reportProgress(
+    item: PlaylistItem,
     currentTime: number,
     state: 'paused' | 'playing'
 ): Promise<void> {
@@ -40,7 +69,7 @@ export async function reportProgress(
 }
 
 async function reportState(
-    item: MediaItem,
+    item: PlaylistItem,
     state: 'stopped' | 'paused' | 'playing' | 'buffering' | 'error',
     currentTime = 0
 ): Promise<void> {

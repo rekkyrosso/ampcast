@@ -284,5 +284,5 @@ function getLock(
     actionType: ActionType
 ): Lock | undefined {
     const index = findLockIndex(service, itemType, actionType);
-    return index == -1 ? undefined : locks[index];
+    return index === -1 ? undefined : locks[index];
 }

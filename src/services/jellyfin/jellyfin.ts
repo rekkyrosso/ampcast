@@ -19,7 +19,7 @@ import PlaybackData from 'types/PlaybackData';
 import ServiceType from 'types/ServiceType';
 import {getMediaObjectId} from 'utils';
 import actionsStore from 'services/actions/actionsStore';
-import embyScrobbler from 'services/emby/embyScrobbler';
+import EmbyPlaybackReporter from 'services/emby/EmbyPlaybackReporter';
 import {createRadioStation} from 'services/mediaServices/mediaSources';
 import SimpleMediaPager from 'services/pagers/SimpleMediaPager';
 import SimplePager from 'services/pagers/SimplePager';
@@ -59,6 +59,7 @@ const jellyfin: PersonalMediaService = {
     url: 'https://jellyfin.org',
     serviceType: ServiceType.PersonalMedia,
     browsable: true,
+    playbackReporter: new EmbyPlaybackReporter(jellyfinSettings),
     root: jellyfinSearch,
     sources: jellyfinSources,
     labels: {
@@ -107,7 +108,6 @@ const jellyfin: PersonalMediaService = {
     getPlaybackData,
     getServerInfo,
     lookup,
-    scrobble,
     store,
     observeConnecting,
     observeConnectionLogging,
@@ -274,10 +274,6 @@ async function lookup(
     const options: Partial<PagerConfig> = {pageSize: limit, maxSize: limit, passive: true};
     const pager = createSearchPager<MediaItem>(ItemType.Media, title, {Artists: artist}, options);
     return fetchFirstPage(pager, {timeout});
-}
-
-function scrobble(): void {
-    embyScrobbler.scrobble(jellyfin, jellyfinSettings);
 }
 
 async function store(item: MediaObject, inLibrary: boolean): Promise<void> {

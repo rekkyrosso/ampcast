@@ -24,6 +24,7 @@ import PersonalMediaService from 'types/PersonalMediaService';
 import MediaServiceId from 'types/MediaServiceId';
 import Pin, {Pinnable} from 'types/Pin';
 import PlaybackData from 'types/PlaybackData';
+import PlaybackReporter from 'types/PlaybackReporter';
 import ServiceType from 'types/ServiceType';
 import {
     getItemTypeFromSrc,
@@ -49,7 +50,7 @@ import {
 import SubsonicApi from './SubsonicApi';
 import SubsonicAuth from './SubsonicAuth';
 import SubsonicPager from './SubsonicPager';
-import subsonicScrobbler from './subsonicScrobbler';
+import SubsonicPlaybackReporter from './SubsonicPlaybackReporter';
 import SubsonicSettings from './SubsonicSettings';
 import SubsonicUtils from './SubsonicUtils';
 
@@ -91,6 +92,7 @@ export default class SubsonicService implements PersonalMediaService {
     readonly name: string;
     readonly url: string;
     readonly listingName: string | undefined;
+    readonly playbackReporter: PlaybackReporter;
     readonly root: MediaMultiSource;
     readonly sources: PersonalMediaService['sources'];
     readonly labels: Partial<Record<LibraryAction, string>>;
@@ -125,8 +127,9 @@ export default class SubsonicService implements PersonalMediaService {
         // eslint-disable-next-line @typescript-eslint/no-this-alias
         const service = this;
         const api = (this.api = new SubsonicApi(id, settings));
-        const auth = new SubsonicAuth(this);
+        this.playbackReporter = new SubsonicPlaybackReporter(api);
 
+        const auth = new SubsonicAuth(this);
         this.observeIsLoggedIn = auth.observeIsLoggedIn.bind(auth);
         this.isConnected = auth.isConnected.bind(auth);
         this.isLoggedIn = auth.isLoggedIn.bind(auth);
@@ -973,10 +976,6 @@ export default class SubsonicService implements PersonalMediaService {
                 await this.api.get(method, {artistId: id});
                 break;
         }
-    }
-
-    scrobble(): void {
-        subsonicScrobbler.scrobble(this, this.api);
     }
 
     private createSearch<T extends MediaObject>(

@@ -34,7 +34,7 @@ import ibroadcastSources, {
 import IBroadcastPager from './IBroadcastPager';
 import ibroadcastSettings from './ibroadcastSettings';
 import {createRelatedItemsPager, getIdFromSrc, getLibrarySectionFromItem} from './ibroadcastUtils';
-import {scrobble} from './ibroadcastScrobbler';
+import ibroadcastPlaybackReporter from './ibroadcastPlaybackReporter';
 import Credentials from './components/IBroadcastCredentials';
 import Login from './components/IBroadcastLogin';
 import ServerSettings from './components/IBroadcastServerSettings';
@@ -50,6 +50,7 @@ const ibroadcast: PersonalMediaService = {
     host: 'https://media.ibroadcast.com',
     serviceType: ServiceType.PersonalMedia,
     browsable: true,
+    playbackReporter: ibroadcastPlaybackReporter,
     Components: {Credentials, Login, ServerSettings},
     internetRequired: true,
     secureContextRequired: true,
@@ -85,7 +86,6 @@ const ibroadcast: PersonalMediaService = {
     loadLibrary,
     lookup,
     rate,
-    scrobble,
     observeConnecting,
     observeConnectionLogging,
     observeIsLoggedIn,
@@ -180,11 +180,9 @@ function getMediaObject<T extends MediaObject>(src: string): Promise<T> {
 function getPlayableUrl(item: MediaItem): string {
     const {token, userId, bitRate} = ibroadcastSettings;
     if (token && userId) {
-        const YEAR = 31_536_000;
         const id = getIdFromSrc(item);
         const fileName = (item.fileName || '').replace('128', bitRate);
         const params = new URLSearchParams({
-            Expires: String(Math.floor(Date.now() / 1000) + YEAR),
             Signature: token.access_token,
             file_id: String(id),
             user_id: userId,

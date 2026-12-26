@@ -23,7 +23,6 @@ import SimpleMediaPager from 'services/pagers/SimpleMediaPager';
 import SimplePager from 'services/pagers/SimplePager';
 import fetchFirstPage, {fetchFirstItem} from 'services/pagers/fetchFirstPage';
 import {t} from 'services/i18n';
-import subsonicScrobbler from 'services/subsonic/factory/subsonicScrobbler';
 import {
     observeConnecting,
     observeConnectionLogging,
@@ -56,6 +55,7 @@ const navidrome: PersonalMediaService = {
     url: 'https://www.navidrome.org',
     serviceType: ServiceType.PersonalMedia,
     browsable: true,
+    playbackReporter: subsonicService.playbackReporter,
     root: navidromeSearch,
     sources: navidromeSources,
     labels: {
@@ -108,7 +108,6 @@ const navidrome: PersonalMediaService = {
     getThumbnailUrl,
     lookup,
     rate,
-    scrobble,
     store,
     observeConnecting,
     observeConnectionLogging,
@@ -311,10 +310,6 @@ async function lookup(
         options
     );
     return fetchFirstPage(pager, {timeout});
-}
-
-function scrobble(): void {
-    subsonicScrobbler.scrobble(navidrome, subsonicApi);
 }
 
 async function rate(item: MediaObject, rating: number): Promise<void> {

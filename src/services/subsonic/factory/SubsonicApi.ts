@@ -39,7 +39,7 @@ export default class SubsonicApi {
     #proxy = '';
 
     constructor(
-        private readonly serviceId: MediaServiceId,
+        readonly serviceId: MediaServiceId,
         private readonly settings: SubsonicApiSettings
     ) {}
 
@@ -524,15 +524,12 @@ export default class SubsonicApi {
     }
 
     async getServerInfo(): Promise<Record<string, string>> {
-        const data = await this.ping();
-        if (!this.#openSubsonic && data.openSubsonic) {
-            this.#openSubsonic = await this.getOpenSubsonicExtensions();
-        }
+        const subsonic = await this.ping();
         return {
-            'Server type': data.type || '',
-            'Server version': data.serverVersion || '',
-            'Subsonic version': data.version || '',
-            OpenSubsonic: String(!!data.openSubsonic),
+            'Server type': subsonic.type || '',
+            'Server version': subsonic.serverVersion || '',
+            'Subsonic version': subsonic.version || '',
+            OpenSubsonic: String(!!subsonic.openSubsonic),
         };
     }
 
@@ -595,9 +592,9 @@ export default class SubsonicApi {
                     c: __app_name__,
                     f: 'json',
                 });
-                const data = await this.ping(host, String(credentials));
-                if (data.version) {
-                    credentials.set('v', data.version);
+                const subsonic = await this.ping(host, String(credentials));
+                if (subsonic.version) {
+                    credentials.set('v', subsonic.version);
                 }
                 return JSON.stringify({userName, credentials: String(credentials)});
             };
@@ -630,7 +627,11 @@ export default class SubsonicApi {
         host = this.settings.host,
         credentials = this.settings.credentials
     ): Promise<Subsonic.Ping> {
-        return this.get<Subsonic.Ping>('ping.view', undefined, {host, credentials});
+        const subsonic = await this.get<Subsonic.Ping>('ping.view', undefined, {host, credentials});
+        if (!this.#openSubsonic && subsonic.openSubsonic) {
+            this.#openSubsonic = await this.getOpenSubsonicExtensions();
+        }
+        return subsonic;
     }
 
     async reportPlayback(params: Subsonic.ReportPlaybackParams): Promise<void> {

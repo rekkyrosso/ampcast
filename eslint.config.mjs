@@ -27,6 +27,7 @@ export default defineConfig([
             'react-hooks': reactHooks,
         },
         rules: {
+            eqeqeq: ['error', 'always', {null: 'ignore'}],
             '@typescript-eslint/no-explicit-any': 'off',
             'react/prop-types': 'off',
             // TODO: React compilation.

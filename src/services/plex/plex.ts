@@ -36,7 +36,7 @@ import {
 import plexApi from './plexApi';
 import PlexPager from './PlexPager';
 import PlexRadioPager from './PlexRadioPager';
-import {scrobble} from './plexScrobbler';
+import plexPlaybackReporter from './plexPlaybackReporter';
 import plexSettings from './plexSettings';
 import plexSources, {
     createSearchPager,
@@ -59,6 +59,7 @@ const plex: PersonalMediaService = {
     url: 'https://www.plex.tv',
     serviceType: ServiceType.PersonalMedia,
     browsable: true,
+    playbackReporter: plexPlaybackReporter,
     Components: {ServerSettings},
     get internetRequired() {
         return plexSettings.internetRequired;
@@ -109,7 +110,6 @@ const plex: PersonalMediaService = {
     getThumbnailUrl,
     lookup,
     rate,
-    scrobble,
     observeConnecting,
     observeConnectionLogging,
     observeIsLoggedIn,

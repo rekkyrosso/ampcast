@@ -5,8 +5,8 @@ import MediaServiceId from 'types/MediaServiceId';
 import PublicMediaService from 'types/PublicMediaService';
 import ServiceType from 'types/ServiceType';
 import noAuth from 'services/mediaServices/noAuth';
-import {scrobble} from './internetRadioScrobbler';
 import {radioBrowserInfoSearch, getRadioBrowserInfoFilters} from './radioBrowserInfo';
+import internetRadioPlaybackReporter from './internetRadioPlaybackReporter';
 import internetRadioSources from './internetRadioSources';
 import CreateStationDialog from './components/CreateStationDialog';
 import EditStationDialog from './components/EditStationDialog';
@@ -22,13 +22,13 @@ const internetRadio: PublicMediaService = {
     url: '',
     serviceType: ServiceType.PublicMedia,
     lyricsDisabled: true,
+    playbackReporter: internetRadioPlaybackReporter,
     root: radioBrowserInfoSearch,
     sources: internetRadioSources,
     Components: {CreateStationDialog, EditStationDialog, ManageStations},
     canStore,
     compareForRating,
     getFilters: getRadioBrowserInfoFilters,
-    scrobble,
 };
 
 export default internetRadio;

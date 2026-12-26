@@ -39,7 +39,7 @@ import {
 import EmbyPager from './EmbyPager';
 import embySettings from './embySettings';
 import embyApi from './embyApi';
-import embyScrobbler from './embyScrobbler';
+import EmbyPlaybackReporter from './EmbyPlaybackReporter';
 import embySources, {
     createRelatedPlaylistsSource,
     createSearchPager,
@@ -59,6 +59,7 @@ const emby: PersonalMediaService = {
     url: 'https://emby.media',
     serviceType: ServiceType.PersonalMedia,
     browsable: true,
+    playbackReporter: new EmbyPlaybackReporter(),
     root: embySearch,
     sources: embySources,
     labels: {
@@ -107,7 +108,6 @@ const emby: PersonalMediaService = {
     getPlaybackData,
     getServerInfo,
     lookup,
-    scrobble,
     store,
     observeConnecting,
     observeConnectionLogging,
@@ -272,10 +272,6 @@ async function lookup(
     const options: Partial<PagerConfig> = {pageSize: limit, maxSize: limit, passive: true};
     const pager = createSearchPager<MediaItem>(ItemType.Media, title, {Artists: artist}, options);
     return fetchFirstPage(pager, {timeout});
-}
-
-function scrobble(): void {
-    embyScrobbler.scrobble(emby, embySettings);
 }
 
 async function store(item: MediaObject, inLibrary: boolean): Promise<void> {

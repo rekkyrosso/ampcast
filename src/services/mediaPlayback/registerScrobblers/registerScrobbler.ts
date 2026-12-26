@@ -9,7 +9,7 @@ import {findScrobble, observeUnscrobbled, updateListens} from 'services/localdb/
 import {observePlaybackEnd, observePlaybackStart} from 'services/mediaPlayback/playback';
 import session from 'services/session';
 
-const logger = new Logger('scrobbler');
+const logger = new Logger('registerScrobbler');
 
 const scrobblers: Scrobbler[] = [];
 

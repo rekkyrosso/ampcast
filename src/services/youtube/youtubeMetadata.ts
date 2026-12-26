@@ -1,65 +1,52 @@
-import {EMPTY, distinctUntilChanged, filter, mergeMap, switchMap} from 'rxjs';
 import ItemType from 'types/ItemType';
 import MediaItem from 'types/MediaItem';
 import MediaObject from 'types/MediaObject';
-import {Logger, exists} from 'utils';
 import {getListens} from 'services/localdb/listens';
+import {Logger} from 'utils';
 import {
     createMediaItemFromArtistAndTitle,
     createMediaItemFromTitle,
     dispatchMetadataChanges,
 } from 'services/metadata';
-import {observeCurrentItem} from 'services/playlist';
-import {observeScrobblingEnabled} from 'services/mediaServices/servicesSettings';
 
-const logger = new Logger('youtubeScrobbler');
+const logger = new Logger('youtubeMetadata');
 
 export async function addMetadata<T extends MediaObject>(item: T): Promise<T> {
-    if (item.itemType !== ItemType.Media) {
-        return item;
-    }
-    if (item.scrobbleAs) {
-        return item;
-    }
-    const title = sanitizeTitle(item.title);
-    let foundItem = getScrobbleDataFromListens(item.src);
-    if (!foundItem) {
-        foundItem = await createMediaItemFromTitle(title);
-    }
-    if (!foundItem) {
-        const owner = item.owner?.name;
-        if (owner) {
-            const [artist] = owner.split(' - ');
-            foundItem = await createMediaItemFromArtistAndTitle(artist, title);
+    try {
+        if (item.itemType !== ItemType.Media) {
+            return item;
         }
+        if (item.scrobbleAs) {
+            return item;
+        }
+        const title = sanitizeTitle(item.title);
+        let foundItem = getScrobbleDataFromListens(item.src);
+        if (!foundItem) {
+            foundItem = await createMediaItemFromTitle(title);
+        }
+        if (!foundItem) {
+            const owner = item.owner?.name;
+            if (owner) {
+                const [artist] = owner.split(' - ');
+                foundItem = await createMediaItemFromArtistAndTitle(artist, title);
+            }
+        }
+        if (foundItem) {
+            const scrobbleAs: MediaItem['scrobbleAs'] = foundItem.scrobbleAs || {
+                artist: foundItem.artists?.[0] || '',
+                title: foundItem.title,
+                album: foundItem.album,
+            };
+            dispatchMetadataChanges({
+                match: (object) => object.src === item.src,
+                values: {scrobbleAs},
+            });
+            return {...item, scrobbleAs};
+        }
+    } catch (err) {
+        logger.error(err);
     }
-    if (foundItem) {
-        const scrobbleAs: MediaItem['scrobbleAs'] = foundItem.scrobbleAs || {
-            artist: foundItem.artists?.[0] || '',
-            title: foundItem.title,
-            album: foundItem.album,
-        };
-        dispatchMetadataChanges({
-            match: (object) => object.src === item.src,
-            values: {scrobbleAs},
-        });
-        return {...item, scrobbleAs};
-    } else {
-        return item;
-    }
-}
-
-export function scrobble(): void {
-    // Add metadata for scrobbling.
-    observeScrobblingEnabled()
-        .pipe(
-            switchMap((enabled) => (enabled ? observeCurrentItem() : EMPTY)),
-            distinctUntilChanged((a, b) => a?.src === b?.src),
-            filter(exists),
-            filter((item) => item.src.startsWith('youtube:video:') && !item.scrobbleAs),
-            mergeMap((item) => addMetadata(item))
-        )
-        .subscribe(logger);
+    return item;
 }
 
 function getScrobbleDataFromListens(src: string): MediaItem | null {

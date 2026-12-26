@@ -3,6 +3,7 @@ import type {Observable} from 'rxjs';
 import BaseMediaService from './BaseMediaService';
 import PersonalMediaLibrary from './PersonalMediaLibrary';
 import PersonalMediaServerSettings from './PersonalMediaServerSettings';
+import PlaybackReporter from './PlaybackReporter';
 import ServiceType from './ServiceType';
 
 export default interface PersonalMediaService
@@ -14,8 +15,8 @@ export default interface PersonalMediaService
         ServerSettings?: React.FC<{service: PersonalMediaService}>;
     };
     readonly isLibraryLoading?: boolean;
+    readonly playbackReporter?: PlaybackReporter;
     observeIsLibraryLoading?(this: unknown): Observable<boolean>;
     getLibraries?(this: unknown): Promise<readonly PersonalMediaLibrary[]>;
     loadLibrary?(this: unknown): Promise<void>;
-    scrobble?: () => void; // TODO: Replace this with a `PlaybackReporter` object.
 }

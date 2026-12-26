@@ -125,13 +125,13 @@ observeAccessToken()
 
 async function checkConnection(): Promise<boolean> {
     try {
-        const [libraries, pingData] = await Promise.all([
-            subsonicApi.getMusicLibraries(),
+        const [subsonic, libraries] = await Promise.all([
             subsonicApi.ping(),
+            subsonicApi.getMusicLibraries(),
             navidromeApi.get('playlist', {_end: 1}),
         ]);
         navidromeSettings.libraries = libraries;
-        navidromeSettings.serverVersion = pingData.serverVersion || '0.0.0';
+        navidromeSettings.serverVersion = subsonic.serverVersion || '0.0.0';
         return true;
     } catch (err: any) {
         if (err.status === 401) {

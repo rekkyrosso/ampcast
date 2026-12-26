@@ -91,7 +91,7 @@ async function getMediaArtist(
     init?: RequestInit
 ): Promise<MediaArtist | undefined> {
     const [artist] = await searchArtist(item.title, init);
-    if (artist.title == item.title) {
+    if (artist.title === item.title) {
         return artist;
     }
 }

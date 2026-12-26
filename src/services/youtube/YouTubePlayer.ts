@@ -167,7 +167,9 @@ export default class YouTubePlayer implements Player<MediaItem> {
                               map(() => this.player!.getCurrentTime()),
                               takeUntil(this.observeState())
                           )
-                        : EMPTY
+                        : state === YT.PlayerState.UNSTARTED || state === YT.PlayerState.CUED
+                          ? of(0)
+                          : EMPTY
                 ),
                 distinctUntilChanged(),
                 tap((currentTime) => this.currentTime$.next(currentTime))
@@ -273,11 +275,8 @@ export default class YouTubePlayer implements Player<MediaItem> {
         this.logger.log('load', item.src, item.startTime || 0);
         this.item$.next(item);
         this.paused$.next(!this.autoplay);
-        if (item.src === this.loadedSrc) {
-            this.player?.seekTo(item.startTime || 0, true);
-            if (this.autoplay) {
-                this.player?.playVideo();
-            }
+        if (item.src === this.loadedSrc && this.autoplay) {
+            this.player?.playVideo();
         }
     }
 

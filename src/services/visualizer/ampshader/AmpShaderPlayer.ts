@@ -214,7 +214,7 @@ export default class AmpShaderPlayer extends AbstractVisualizerPlayer<AmpShaderV
 
     private get hasMusic(): boolean {
         return this.renderPasses.some((pass) =>
-            pass.iChannels.some((input) => input?.type == 'texture' && input.source === 'music')
+            pass.iChannels.some((input) => input?.type === 'texture' && input.source === 'music')
         );
     }
 

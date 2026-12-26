@@ -146,7 +146,7 @@ async function checkConnection(): Promise<boolean> {
         return true;
     } catch (err: any) {
         lastfmSettings.fullAccess = false;
-        if (err.status === 401 || err.error == 4) {
+        if (err.status === 401 || err.error === 4) {
             lastfmSettings.clear();
             sessionKey$.next('');
             connectionLogging$.next('Not authorized');

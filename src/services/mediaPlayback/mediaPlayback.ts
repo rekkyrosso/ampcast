@@ -23,6 +23,7 @@ import {
     timer,
     withLatestFrom,
 } from 'rxjs';
+import {nanoid} from 'nanoid';
 import MediaPlayback from 'types/MediaPlayback';
 import Player from 'types/Player';
 import PlaybackData from 'types/PlaybackData';
@@ -42,8 +43,7 @@ import miniPlayerRemote from './miniPlayerRemote';
 import playback, {observePaused} from './playback';
 import playbackSettings, {observePlaybackSettings} from './playbackSettings';
 import visualizerPlayer from './visualizerPlayer';
-import './scrobbler';
-import {nanoid} from 'nanoid';
+import './registerScrobblers';
 
 const logger = new Logger('mediaPlayback');
 const loadingLocked$ = new BehaviorSubject(!isMiniPlayer);

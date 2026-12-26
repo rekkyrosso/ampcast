@@ -122,9 +122,9 @@ export default class SubsonicAuth implements Auth {
 
     private async checkConnection(): Promise<boolean> {
         try {
-            const [libraries] = await Promise.all([
+            const [, libraries] = await Promise.all([
+                this.api.ping(),
                 this.api.getMusicLibraries(),
-                this.api.getServerInfo(),
             ]);
             this.settings.libraries = libraries;
             return true;

@@ -57,8 +57,13 @@ class StationStore extends Dexie {
             const stations: MediaItem[] = Array.isArray(station) ? station : [station];
             await this.favorites.bulkPut(
                 stations.map((station) => {
-                    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-                    const {parentFolder, ...favorite} = removeUserData(station) as any;
+                    const {
+                        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+                        parentFolder,
+                        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+                        ['radio-browser.info']: rbi,
+                        ...favorite
+                    } = removeUserData(station) as any;
                     return {...favorite, isFavoriteStation: true, editable: true};
                 })
             );

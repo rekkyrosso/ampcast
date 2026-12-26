@@ -23,7 +23,8 @@ import {
     reconnect,
     clearAccessToken,
 } from './youtubeAuth';
-import {addMetadata, scrobble} from './youtubeScrobbler';
+import {addMetadata} from './youtubeMetadata';
+import youtubeScrobbleHelper from './youtubeScrobbleHelper';
 import youtubeSettings from './youtubeSettings';
 import youtubeSources, {
     createSourceFromPin,
@@ -43,6 +44,7 @@ const youtube: PublicMediaService = {
     credentialsUrl: 'https://console.cloud.google.com/apis/credentials',
     serviceType: ServiceType.PublicMedia,
     primaryMediaType: MediaType.Video,
+    playbackReporter: youtubeScrobbleHelper,
     Components: {Credentials, Login},
     lyricsDisabled: true,
     internetRequired: true,
@@ -65,7 +67,6 @@ const youtube: PublicMediaService = {
     createSourceFromPin,
     editPlaylist,
     getPlaybackData,
-    scrobble,
     observeConnecting,
     observeConnectionLogging,
     observeIsLoggedIn,
