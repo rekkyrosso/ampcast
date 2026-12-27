@@ -123,3 +123,12 @@ function jsonResponse(req, res, json) {
     });
     res.end(json);
 }
+
+function validateUrl(url) {
+    try {
+        new URL(url);
+        return true;
+    } catch {
+        return false;
+    }
+}
