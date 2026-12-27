@@ -16,17 +16,11 @@ import {getTitleFromUrl} from './metadata';
 
 const logger = new Logger('music-metadata-js');
 
-const noIAudioMetadata: IAudioMetadata = {
-    common: {} as any,
-    format: {} as any,
-    native: {},
-    nativeTyped: {},
-    quality: {} as any,
-};
+const noIAudioMetadata = {common: {}, format: {}} as unknown as IAudioMetadata;
 
 export async function createMediaItemFromFile(file: File): Promise<MediaItem> {
     await loadLibrary('music-metadata');
-    const {parseBlob, selectCover} = await import(
+    const {parseBlob, getCover} = await import(
         /* webpackMode: "weak" */
         'music-metadata'
     );
@@ -42,7 +36,7 @@ export async function createMediaItemFromFile(file: File): Promise<MediaItem> {
     const {format, common} = metadata;
     const isVideo = file.type.startsWith('video');
     const duration = format.duration || 0;
-    const cover = selectCover(common.picture);
+    const cover = getCover(metadata);
     const item = createMediaItem(
         isVideo ? MediaType.Video : MediaType.Audio,
         `blob:${nanoid()}`,
