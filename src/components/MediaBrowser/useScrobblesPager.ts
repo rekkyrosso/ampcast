@@ -2,12 +2,11 @@ import {useEffect, useMemo, useState} from 'react';
 import {
     Subscription,
     concatMap,
-    delay,
+    debounceTime,
     interval,
     map,
     merge,
     of,
-    skip,
     skipWhile,
     switchMap,
     take,
@@ -16,8 +15,7 @@ import {
 import MediaItem from 'types/MediaItem';
 import Pager from 'types/Pager';
 import {Logger, partition, uniqBy} from 'utils';
-import {observePlaybackStart} from 'services/mediaPlayback/playback';
-import {observeListens} from 'services/localdb/listens';
+import {observePlaybackStart, observePlaybackEnd} from 'services/mediaPlayback/playback';
 import SubjectPager from 'services/pagers/SubjectPager';
 import WrappedPager from 'services/pagers/WrappedPager';
 import fetchFirstPage from 'services/pagers/fetchFirstPage';
@@ -25,9 +23,8 @@ import fetchFirstPage from 'services/pagers/fetchFirstPage';
 const logger = new Logger('useScrobblesPager');
 
 export default function useScrobblesPager(
-    createHistoryPager: (from?: number, to?: number) => Pager<MediaItem>,
-    createNowPlayingPager?: () => Pager<MediaItem> | undefined,
-    delayAfterListen = 3_000
+    createHistoryPager: (from?: number) => Pager<MediaItem>,
+    createNowPlayingPager?: () => Pager<MediaItem> | undefined
 ) {
     const startAt = useMemo(() => Math.floor(Date.now() / 1000), []);
     const [pager, setPager] = useState<Pager<MediaItem> | null>(null);
@@ -35,15 +32,14 @@ export default function useScrobblesPager(
 
     useEffect(() => {
         const recentItemsPager = new SubjectPager<MediaItem>();
-        const historyPager = createHistoryPager(undefined, startAt);
+        const historyPager = createHistoryPager();
         const pager = new WrappedPager<MediaItem>(recentItemsPager, historyPager);
-        const afterPlaybackStart$ = observePlaybackStart().pipe(delay(15_000));
-        const afterListen$ = observeListens().pipe(skip(1), delay(delayAfterListen));
-        const everyMinute$ = interval(60_000);
+        const playbackEvents$ = merge(observePlaybackStart(), observePlaybackEnd()).pipe(
+            debounceTime(10_000)
+        );
+        const everyMinute$ = interval(55_000); // Allow for debounce time.
         const refresh$ = merge(
-            ...[afterPlaybackStart$, afterListen$, everyMinute$].concat(
-                createNowPlayingPager ? [of(0)] : []
-            )
+            ...[playbackEvents$, everyMinute$].concat(createNowPlayingPager ? [of(0)] : [])
         );
         const subscription = new Subscription();
 
@@ -101,7 +97,12 @@ export default function useScrobblesPager(
                     take(1),
                     map((items) => items[0].playedAt),
                     tap((playedAt) => (lastPlayedAt = playedAt)),
-                    switchMap(() => refresh$.pipe(concatMap(() => fetchRecentlyPlayed())))
+                    switchMap(() =>
+                        refresh$.pipe(
+                            debounceTime(5_000),
+                            concatMap(() => fetchRecentlyPlayed())
+                        )
+                    )
                 )
                 .subscribe(logger)
         );
@@ -113,7 +114,7 @@ export default function useScrobblesPager(
         setPager(pager);
 
         return () => subscription.unsubscribe();
-    }, [startAt, delayAfterListen, createHistoryPager, createNowPlayingPager]);
+    }, [startAt, createHistoryPager, createNowPlayingPager]);
 
     return {pager, total};
 }

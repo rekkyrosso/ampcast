@@ -16,10 +16,10 @@ import {
     mediaItemsLayout,
     recentlyPlayedTracksLayout,
 } from 'components/MediaList/layouts';
-import MalojaHistoryBrowser from './components/MalojaHistoryBrowser';
-import MalojaScrobblesBrowser from './components/MalojaScrobblesBrowser';
 import MalojaHistoryPager from './MalojaHistoryPager';
 import MalojaPager from './MalojaPager';
+import MalojaHistoryBrowser from './components/MalojaHistoryBrowser';
+import MalojaScrobblesBrowser from './components/MalojaScrobblesBrowser';
 
 const serviceId: MediaServiceId = 'maloja';
 

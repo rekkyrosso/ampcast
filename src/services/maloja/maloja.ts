@@ -1,10 +1,12 @@
+import ItemType from 'types/ItemType';
 import Listen from 'types/Listen';
 import MediaItem from 'types/MediaItem';
 import MediaObject from 'types/MediaObject';
+import Pager from 'types/Pager';
 import Scrobbler from 'types/Scrobbler';
 import {ScrobblerId} from 'types/MediaServiceId';
-import Pager from 'types/Pager';
 import ServiceType from 'types/ServiceType';
+import Thumbnail from 'types/Thumbnail';
 import {
     observeConnecting,
     observeConnectionLogging,
@@ -39,6 +41,7 @@ const maloja: Scrobbler = {
     compareForRating,
     createHistoryPager,
     getServerInfo,
+    getThumbnails,
     scrobble,
     observeConnecting,
     observeConnectionLogging,
@@ -66,6 +69,13 @@ function createHistoryPager(from?: number, to?: number): Pager<MediaItem> {
 
 function getServerInfo(): Promise<Record<string, string>> {
     return malojaApi.getServerInfo();
+}
+
+async function getThumbnails(item: MediaObject): Promise<readonly Thumbnail[] | undefined> {
+    if (item.itemType === ItemType.Media) {
+        const album = await malojaApi.getAlbumInfo(item.albumArtists, item.album);
+        return album ? malojaApi.getThumbnails(`album_id=${album.id}`) : undefined;
+    }
 }
 
 function scrobble(listens: readonly Listen[]): Promise<void> {

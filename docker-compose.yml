@@ -26,7 +26,7 @@ services:
       #    airsonic,ampache,emby,gonic,ibroadcast,jellyfin,navidrome,plex,subsonic,
       #    youtube,
       #    internet-radio,
-      #    lastfm,listenbrainz,maloja
+      #    lastfm,listenbrainz,koito,maloja
       # Disabling YouTube does not disable playback from YouTube.
       # The order of this list also defines the display order in the UI.
       - ENABLED_SERVICES="" # Leave blank for all services.

@@ -12,11 +12,12 @@ export default {
     },
 
     get userName(): string {
+        // This used to be called `userId`. It's too late to change the storage id.
         return storage.getString('userId');
     },
 
-    set userName(userId: string) {
-        storage.setString('userId', userId);
+    set userName(userName: string) {
+        storage.setString('userId', userName);
     },
 
     get firstScrobbledAt(): string {

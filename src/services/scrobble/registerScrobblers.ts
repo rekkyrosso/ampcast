@@ -4,7 +4,7 @@ import ServiceType from 'types/ServiceType';
 import {isMiniPlayer, Logger} from 'utils';
 import {addListen} from 'services/localdb/listens';
 import {isScrobbler, observeMediaServices} from 'services/mediaServices';
-import {observePlaybackEnd} from '../playback';
+import {observePlaybackEnd} from 'services/mediaPlayback/playback';
 import registerPlaybackReporter from './registerPlaybackReporter';
 import registerScrobbler from './registerScrobbler';
 

@@ -8,7 +8,7 @@ import {
     getScrobbledAt,
     setNoScrobbleService,
     updateScrobblingOptions,
-} from 'services/scrobbleSettings';
+} from 'services/scrobble/scrobbleSettings';
 import DialogButtons from 'components/Dialog/DialogButtons';
 
 export interface ScrobblingSettingsProps {

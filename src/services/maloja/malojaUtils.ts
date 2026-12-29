@@ -88,13 +88,11 @@ export function createMediaItem(
     let playedAt = 0;
     let position: number | undefined;
     let playCount: number | undefined;
-    let thumbnails: Thumbnail[] | undefined;
 
     if ('rank' in track) {
         id = track.track_id;
         position = track.rank;
         playCount = track.scrobbles;
-        thumbnails = malojaApi.getThumbnails(`track_id=${id}`);
         track = track.track;
     } else if ('time' in track) {
         id = track.time;
@@ -114,6 +112,5 @@ export function createMediaItem(
         position,
         playedAt,
         playCount,
-        thumbnails,
     };
 }

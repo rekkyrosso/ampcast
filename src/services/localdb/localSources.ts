@@ -199,7 +199,7 @@ const unscrobbled: MediaMultiSource = {
     Component: UnscrobbledBrowser as any,
     get sources() {
         // Use a getter because the services will probably not be loaded.
-        const scrobblerIds: ScrobblerId[] = ['lastfm', 'listenbrainz', 'maloja'];
+        const scrobblerIds: ScrobblerId[] = ['lastfm', 'listenbrainz', 'koito', 'maloja'];
         return scrobblerIds
             .map((id) => getService<Scrobbler>(id))
             .filter(exists)

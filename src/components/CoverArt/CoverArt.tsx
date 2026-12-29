@@ -1,5 +1,5 @@
 import React, {useCallback, useEffect, useState} from 'react';
-import {defer} from 'rxjs';
+import {defer, mergeMap} from 'rxjs';
 import ItemType from 'types/ItemType';
 import LinearType from 'types/LinearType';
 import MediaObject from 'types/MediaObject';
@@ -72,16 +72,16 @@ function CoverArtImage({item, size, extendedSearch, onLoad, onError}: CoverArtPr
     useEffect(() => {
         if (!hasThumbnails) {
             const controller = new AbortController();
-            const subscription = defer(() =>
-                findThumbnails(item, extendedSearch, controller.signal)
-            ).subscribe((thumbnails) => {
-                if (thumbnails?.[0]) {
-                    setThumbnails(thumbnails);
-                } else {
-                    setInError(true);
-                    onError?.();
-                }
-            });
+            const subscription = defer(() => Promise.resolve())
+                .pipe(mergeMap(() => findThumbnails(item, extendedSearch, controller.signal)))
+                .subscribe((thumbnails) => {
+                    if (thumbnails?.[0]) {
+                        setThumbnails(thumbnails);
+                    } else {
+                        setInError(true);
+                        onError?.();
+                    }
+                });
             return () => {
                 subscription.unsubscribe();
                 controller.abort('Cancelled');

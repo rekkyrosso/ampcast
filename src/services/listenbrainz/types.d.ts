@@ -183,9 +183,9 @@ declare namespace ListenBrainz {
         }
 
         interface ListensParams {
-            readonly count?: number;
-            readonly min_ts?: number;
-            readonly max_ts?: number;
+            count?: number;
+            min_ts?: number;
+            max_ts?: number;
         }
 
         interface Listens {

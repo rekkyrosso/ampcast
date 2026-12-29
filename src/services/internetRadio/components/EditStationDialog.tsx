@@ -7,7 +7,7 @@ import {Logger} from 'utils';
 import {MAX_DURATION} from 'services/constants';
 import countries from 'services/metadata/countries';
 import {dispatchMetadataChanges} from 'services/metadata';
-import {canScrobbleRadio, setNoScrobbleRadio} from 'services/scrobbleSettings';
+import {canScrobbleRadio, setNoScrobbleRadio} from 'services/scrobble/scrobbleSettings';
 import CoverArt from 'components/CoverArt';
 import Dialog, {DialogButtons, DialogProps, alert, error, showDialog} from 'components/Dialog';
 import ExternalLink from 'components/ExternalLink';

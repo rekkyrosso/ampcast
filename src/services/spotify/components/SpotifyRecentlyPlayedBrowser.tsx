@@ -18,14 +18,12 @@ export default function SpotifyRecentlyPlayedBrowser({
     source: recentlyPlayed,
 }: SpotifyRecentlyPlayedBrowserProps) {
     const createHistoryPager = useCallback(
-        (from?: number, to?: number) =>
+        (from?: number) =>
             new SpotifyPager<MediaItem>(
                 async (_, limit: number): Promise<SpotifyPage> => {
                     let options: {after: number} | {before: number} | undefined;
                     if (from) {
                         options = {after: from * 1000};
-                    } else if (to) {
-                        options = {before: to * 1000};
                     }
                     const {items, total, cursors} = await spotifyApi.getRecentlyPlayedTracks(
                         limit,
@@ -46,7 +44,7 @@ export default function SpotifyRecentlyPlayedBrowser({
             ),
         []
     );
-    const {pager} = useScrobblesPager(createHistoryPager, undefined, 10_000);
+    const {pager} = useScrobblesPager(createHistoryPager);
 
     return <ScrobblesBrowser service={spotify} source={recentlyPlayed} pager={pager} />;
 }

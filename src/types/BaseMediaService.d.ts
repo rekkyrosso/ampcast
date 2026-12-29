@@ -17,6 +17,7 @@ import MediaSource, {AnyMediaSource} from './MediaSource';
 import Pager from './Pager';
 import PlaybackData from './PlaybackData';
 import Pin, {Pinnable} from './Pin';
+import Thumbnail from './Thumbnail';
 
 type BaseMediaService = Auth & {
     readonly id: MediaServiceId;
@@ -97,6 +98,7 @@ type BaseMediaService = Auth & {
     getPlaybackData?: (item: MediaItem) => Promise<PlaybackData>;
     getPlaylistByName?: (name: string) => Promise<MediaPlaylist | undefined>;
     getServerInfo?(): Promise<Record<string, string>>;
+    getThumbnails?: (item: MediaObject) => Promise<readonly Thumbnail[] | undefined>;
     getThumbnailUrl?: (url: string) => string;
     lookup?: (
         artist: string,

@@ -15,7 +15,7 @@ import MediaServiceId from 'types/MediaServiceId';
 import MediaSource from 'types/MediaSource';
 import {LiteStorage} from 'utils';
 import {getEnabledServices, isMediaService, observeEnabledServices} from './mediaServices';
-import {isStartupService} from './buildConfig';
+import {isServiceDisabled, isStartupService} from './buildConfig';
 import {getMediaSource} from './mediaSources';
 
 type AnyMediaSource = Pick<MediaSource<any>, 'id' | 'defaultHidden'>;
@@ -118,9 +118,13 @@ export function getVisibleServices(): readonly MediaService[] {
 }
 
 export function isServiceHidden(service: MediaService | MediaServiceId): boolean {
-    const id = typeof service === 'string' ? service : service.id;
-    const settings = hidden$.value;
-    return settings[id] ?? !isStartupService(id);
+    if (isServiceDisabled(service)) {
+        return true;
+    } else {
+        const id = typeof service === 'string' ? service : service.id;
+        const settings = hidden$.value;
+        return settings[id] ?? !isStartupService(id);
+    }
 }
 
 export function isServiceVisible(service: MediaService | MediaServiceId): boolean {

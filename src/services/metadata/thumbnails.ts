@@ -9,7 +9,7 @@ import {Logger} from 'utils';
 import lastfmApi from 'services/lastfm/lastfmApi';
 import {findListenByPlayedAt, getListens} from 'services/localdb/listens';
 import {getCoverArtThumbnails} from 'services/musicbrainz/coverart';
-import {getServices} from 'services/mediaServices';
+import {getServiceFromSrc, getServices} from 'services/mediaServices';
 import theaudiodb from 'services/theaudiodb';
 import youtubeApi from 'services/youtube/youtubeApi';
 import {dispatchMetadataChanges} from './metadataChanges';
@@ -44,14 +44,19 @@ export async function findThumbnails(
         }
         let thumbnails = findThumbnailsInListens(item);
         if (!thumbnails) {
-            const [serviceId] = item.src.split(':');
+            const service = getServiceFromSrc(item);
+            if (service?.getThumbnails) {
+                thumbnails = await service.getThumbnails(item);
+            }
+        }
+        if (!thumbnails) {
             if (extendedSearch) {
                 const [coverartThumbnails, lastfmThumbnails] = await Promise.all([
                     getCoverArtThumbnails(item, true, signal),
                     lastfmApi.getThumbnails(item, signal),
                 ]);
                 thumbnails = coverartThumbnails || lastfmThumbnails;
-            } else if (serviceId !== 'lastfm') {
+            } else if (getServiceFromSrc(item)?.id !== 'lastfm') {
                 thumbnails = await getCoverArtThumbnails(item, false, signal);
             }
         }

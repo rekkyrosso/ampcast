@@ -16,6 +16,17 @@ export default class LastFmHistoryPager extends LastFmPager<MediaItem> {
         params?: LastFmHistoryPagerParams,
         config?: LastFmPagerConfig<MediaItem>
     ) {
+        if (params) {
+            // Remove `undefined` and zero values.
+            const {from, to, ...rest} = params;
+            params = rest;
+            if (from) {
+                params.from = from;
+            }
+            if (to) {
+                params.to = to;
+            }
+        }
         super(
             {
                 ...params,

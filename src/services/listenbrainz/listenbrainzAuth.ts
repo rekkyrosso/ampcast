@@ -75,22 +75,16 @@ export async function reconnect(): Promise<void> {
 observeAccessToken()
     .pipe(
         filter((token) => !!token),
-        mergeMap(() => checkConnection())
+        mergeMap((token) => checkConnection(token))
     )
     .subscribe(logger);
 
-async function checkConnection(): Promise<void> {
+async function checkConnection(token: string): Promise<void> {
     try {
-        await listenbrainzApi.getListenCount();
+        await listenbrainzApi.validateToken(token);
     } catch (err: any) {
-        if (err.status === 401) {
-            listenbrainzSettings.clear();
-            accessToken$.next('');
-            connectionLogging$.next('Not authorized');
-        } else {
-            logger.error(err);
-        }
-    } finally {
-        connecting$.next(false);
+        logger.error(err);
+        connectionLogging$.next(`Failed to connect: '${getReadableErrorMessage(err)}'`);
     }
+    connecting$.next(false);
 }

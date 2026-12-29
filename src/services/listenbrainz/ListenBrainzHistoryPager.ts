@@ -25,11 +25,15 @@ export default class ListenBrainzHistoryPager extends SequentialPager<MediaItem>
     ) {
         let nextPageParams: Record<string, string | number> | undefined = undefined;
 
-        if (params && 'min_ts' in params && 'max_ts' in params) {
+        if (params) {
             // ListenBrain doesn't allow both `min_ts` and `max_ts`.
-            // eslint-disable-next-line @typescript-eslint/no-unused-vars
-            const {max_ts, ...rest} = params;
+            const {min_ts, max_ts, ...rest} = params;
             params = rest;
+            if (min_ts) {
+                params.min_ts = min_ts;
+            } else if (max_ts) {
+                params.max_ts = max_ts;
+            }
         }
 
         super(

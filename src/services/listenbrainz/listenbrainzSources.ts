@@ -58,7 +58,7 @@ const listenbrainzHistory: MediaSource<MediaItem> = {
 
 export const listenbrainzScrobbles: MediaSource<MediaItem> = {
     id: `${serviceId}/scrobbles`,
-    title: 'Scrobbles',
+    title: 'Listens',
     icon: 'clock',
     itemType: ItemType.Media,
     Component: ListenBrainzScrobblesBrowser,

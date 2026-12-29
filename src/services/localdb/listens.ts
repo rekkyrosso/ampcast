@@ -9,7 +9,7 @@ import {ScrobblerId} from 'types/MediaServiceId';
 import {Logger, fuzzyCompare} from 'utils';
 import {findBestMatch, removeUserData} from 'services/metadata';
 import musicbrainzApi from 'services/musicbrainz/musicbrainzApi';
-import {observeScrobbleSettingsChange} from 'services/scrobbleSettings';
+import {observeScrobbleSettingsChange} from 'services/scrobble/scrobbleSettings';
 import session from 'services/session';
 
 const logger = new Logger('localdb/listens');
@@ -91,7 +91,7 @@ export async function addListen(state: PlaybackState): Promise<void> {
                 sessionId: session.id,
                 playedAt: Math.floor(state.startedAt / 1000),
                 endedAt: Math.floor(state.endedAt / 1000),
-                koitoScrobbledAt: -1,
+                koitoScrobbledAt: 0,
                 lastfmScrobbledAt: 0,
                 librefmScrobbledAt: -1,
                 listenbrainzScrobbledAt: 0,

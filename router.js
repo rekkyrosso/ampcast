@@ -80,11 +80,8 @@ function proxyRequest(req, res) {
     }
 
     const targetUrl = new URL(url);
-
-    if (req.url.startsWith('/stream')) {
-        // Adding an extra param seems to help for some reason.
-        targetUrl.searchParams.set('ampcast', 1);
-    }
+    // Adding an extra param seems to help for some reason.
+    targetUrl.searchParams.set('ampcast', 1);
 
     console.log('PROXY', url);
 

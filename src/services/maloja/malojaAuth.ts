@@ -46,7 +46,8 @@ export async function login(): Promise<void> {
             connectionLogging$.next('');
             const returnValue = await showMalojaLoginDialog();
             if (returnValue) {
-                const {apiKey} = JSON.parse(returnValue);
+                const {host, apiKey} = JSON.parse(returnValue);
+                malojaSettings.host = host;
                 malojaSettings.apiKey = apiKey;
                 apiKey$.next(apiKey);
             }
@@ -74,18 +75,16 @@ export async function reconnect(): Promise<void> {
 observeApiKey()
     .pipe(
         filter((apiKey) => !!apiKey),
-        mergeMap(() => checkConnection())
+        mergeMap((apiKey) => checkConnection(apiKey))
     )
     .subscribe(logger);
 
-async function checkConnection(): Promise<void> {
+async function checkConnection(apiKey: string): Promise<void> {
     try {
-        const {host, apiKey} = malojaSettings;
-        await malojaApi.test(host, apiKey);
+        await malojaApi.validateApiKey(apiKey);
     } catch (err: any) {
-        connectionLogging$.next('Not authorized');
+        logger.error(err);
         connectionLogging$.next(`Failed to connect: '${getReadableErrorMessage(err)}'`);
-    } finally {
-        connecting$.next(false);
     }
+    connecting$.next(false);
 }

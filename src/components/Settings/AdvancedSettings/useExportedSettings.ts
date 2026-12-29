@@ -12,7 +12,7 @@ import pinStore from 'services/pins/pinStore';
 import playlists from 'services/localdb/playlists';
 import preferences from 'services/preferences';
 import {getBookmarks} from 'services/localdb/bookmarks';
-import {getScrobbleSettingsKeys} from 'services/scrobbleSettings';
+import {getScrobbleSettingsKeys} from 'services/scrobble/scrobbleSettings';
 import stationStore from 'services/internetRadio/stationStore';
 import themeStore from 'services/theme/themeStore';
 import visualizerSettings from 'services/visualizer/visualizerSettings';

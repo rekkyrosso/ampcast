@@ -5,9 +5,10 @@ import apple from 'services/apple';
 import bandcamp from 'services/bandcamp';
 import emby from 'services/emby';
 import gonic from 'services/subsonic/gonic';
-import jellyfin from 'services/jellyfin';
 import ibroadcast from 'services/ibroadcast';
 import internetRadio from 'services/internetRadio';
+import koito from 'services/koito';
+import jellyfin from 'services/jellyfin';
 import lastfm from 'services/lastfm';
 import listenbrainz from 'services/listenbrainz';
 import localdb from 'services/localdb';
@@ -40,6 +41,7 @@ const allServices: readonly MediaService[] = [
     internetRadio,
     lastfm,
     listenbrainz,
+    koito,
     maloja,
     localdb,
 ];

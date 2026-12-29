@@ -3,11 +3,11 @@ import Listen from 'types/Listen';
 import MediaItem from 'types/MediaItem';
 import Scrobbler from 'types/Scrobbler';
 import {Logger, exists, partition} from 'utils';
-import {canScrobbleTrack, canUpdateNowPlaying} from 'services/scrobbleSettings';
 import fetchFirstPage from 'services/pagers/fetchFirstPage';
 import {findScrobble, observeUnscrobbled, updateListens} from 'services/localdb/listens';
 import {observePlaybackEnd, observePlaybackStart} from 'services/mediaPlayback/playback';
 import session from 'services/session';
+import {canScrobbleTrack, canUpdateNowPlaying} from './scrobbleSettings';
 
 const logger = new Logger('registerScrobbler');
 
@@ -117,7 +117,7 @@ async function updateNowPlaying(scrobbler: Scrobbler, item: MediaItem): Promise<
             canUpdateNowPlaying(scrobbler.id) &&
             canScrobbleTrack(scrobbler.id, item)
         ) {
-            scrobbler.updateNowPlaying(item);
+            await scrobbler.updateNowPlaying(item);
         }
     } catch (err) {
         logger.info(`${scrobbler.name}.updateNowPlaying()`);

@@ -253,6 +253,39 @@
         }
     }
 
+    &-koito {
+        stroke: none;
+
+        &-main {
+            fill: var(--text-color);
+
+            .light & {
+                fill: var(--grey1-color);
+            }
+        }
+
+        &-shadow {
+            fill: var(--grey1-color);
+
+            .light & {
+                fill: var(--text-color);
+            }
+        }
+
+        .koito-connected &,
+        &:not(.show-connectivity) {
+            .icon-koito {
+                &-main {
+                    fill: #ff826d;
+                }
+
+                &-shadow {
+                    fill: #a85142;
+                }
+            }
+        }
+    }
+
     &-lastfm {
         border-radius: 0.125em;
 

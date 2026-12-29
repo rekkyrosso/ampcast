@@ -76,13 +76,13 @@ export function moveSubset<T>(items: readonly T[], subset: readonly T[], toIndex
 export function partition<T>(values: readonly T[], predicate: (value: T) => boolean): [T[], T[]] {
     const truthy: T[] = [];
     const falsy: T[] = [];
-    for (const value of values) {
+    values.forEach((value) => {
         if (predicate(value)) {
             truthy.push(value);
         } else {
             falsy.push(value);
         }
-    }
+    });
     return [truthy, falsy];
 }
 
@@ -110,7 +110,10 @@ export function uniqBy<T>(key: keyof T, values: readonly T[]): T[] {
 
 // Return an array of unique values sorted by frequency.
 // If `shuffleSameFrequency` is set then shuffle all the values with the same frequency in the result.
-export function uniqSortedByFrequency<T>(values: readonly T[], shuffleSameFrequency?: boolean): T[] {
+export function uniqSortedByFrequency<T>(
+    values: readonly T[],
+    shuffleSameFrequency?: boolean
+): T[] {
     const valueFrequency = new Map<T, number>();
     for (const value of values) {
         const frequency = valueFrequency.get(value) || 0;

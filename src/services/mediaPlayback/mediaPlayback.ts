@@ -43,7 +43,7 @@ import miniPlayerRemote from './miniPlayerRemote';
 import playback, {observePaused} from './playback';
 import playbackSettings, {observePlaybackSettings} from './playbackSettings';
 import visualizerPlayer from './visualizerPlayer';
-import './registerScrobblers';
+import 'services/scrobble/registerScrobblers';
 
 const logger = new Logger('mediaPlayback');
 const loadingLocked$ = new BehaviorSubject(!isMiniPlayer);

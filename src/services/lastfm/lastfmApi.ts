@@ -8,7 +8,7 @@ import MediaType from 'types/MediaType';
 import Thumbnail from 'types/Thumbnail';
 import {Logger, exists} from 'utils';
 import {LastFmProRequiredError} from 'services/errors';
-import {canScrobbleTrack, getScrobbledAt, getScrobbleAs} from 'services/scrobbleSettings';
+import {canScrobbleTrack, getScrobbledAt, getScrobbleAs} from 'services/scrobble/scrobbleSettings';
 import {AddMetadataOptions, bestOf, isSameTrack} from 'services/metadata';
 import lastfmSettings from './lastfmSettings';
 

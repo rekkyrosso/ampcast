@@ -9,7 +9,7 @@ import {ScrobblerId} from 'types/MediaServiceId';
 import MediaType from 'types/MediaType';
 import {Logger, chunk, getMediaObjectId, getProxyUrl, partition} from 'utils';
 import {dispatchMetadataChanges} from 'services/metadata';
-import {canScrobbleTrack, getScrobbledAt, getScrobbleAs} from 'services/scrobbleSettings';
+import {canScrobbleTrack, getScrobbledAt, getScrobbleAs} from 'services/scrobble/scrobbleSettings';
 import {getService} from 'services/mediaServices';
 import listenbrainzSettings from './listenbrainzSettings';
 
@@ -22,8 +22,8 @@ export class ListenBrainzApi {
     constructor(
         readonly host = 'https://api.listenbrainz.org/1',
         private readonly settings: {userName: string; token: string} = listenbrainzSettings,
-        private readonly proxy?: boolean,
-        id?: ScrobblerId
+        private readonly id: ScrobblerId = 'listenbrainz',
+        private readonly proxy?: boolean
     ) {
         this.logger = new Logger(`${id ? id + '/' : ''}listenbrainzApi`);
     }
@@ -332,7 +332,7 @@ export class ListenBrainzApi {
             await this.post(`submit-listens`, {
                 listen_type: items.length === 1 ? 'single' : 'import',
                 payload: items.map((item) => ({
-                    listened_at: item[getScrobbledAt('listenbrainz')] || item.playedAt,
+                    listened_at: item[getScrobbledAt(this.id)] || item.playedAt,
                     track_metadata: this.getScrobbleParams(item),
                 })),
             });
@@ -341,7 +341,7 @@ export class ListenBrainzApi {
 
     async updateNowPlaying(item: MediaItem): Promise<void> {
         try {
-            if (canScrobbleTrack('listenbrainz', item)) {
+            if (canScrobbleTrack(this.id, item)) {
                 this.logger.log('updateNowPlaying', item.src);
                 await this.post(`submit-listens`, {
                     listen_type: 'playing_now',
@@ -358,22 +358,36 @@ export class ListenBrainzApi {
         }
     }
 
+    async validateToken(token: string): Promise<void> {
+        const response = await fetch(`${this.host}/validate-token`, {
+            headers: {
+                Accept: 'application/json',
+                Authorization: `Token ${token}`,
+            },
+        });
+
+        if (!response.ok) {
+            throw response;
+        }
+
+        const {valid} = await response.json();
+
+        if (!valid) {
+            throw Error('Invalid token');
+        }
+    }
+
     async get<T>(path: string, params?: any, signed?: boolean): Promise<T> {
         if (params) {
             path = `${path}?${new URLSearchParams(params)}`;
         }
-        const response = await this.fetch(path, {method: 'GET'}, signed);
-        if (!response.ok || response.status === 204) {
-            throw response;
-        }
-        return response.json();
+        return this.fetch(path, {method: 'GET'}, signed);
     }
 
     async post<T>(path: string, params: any): Promise<T> {
         const headers = {'Content-Type': 'application/json'};
         const body = JSON.stringify(params);
-        const response = await this.fetch(path, {method: 'POST', headers, body}, true);
-        return response.json();
+        return this.fetch(path, {method: 'POST', headers, body}, true);
     }
 
     private get token(): string {
@@ -407,7 +421,7 @@ export class ListenBrainzApi {
         };
     }
 
-    private async fetch(path: string, init: RequestInit, signed = false): Promise<Response> {
+    private async fetch<T>(path: string, init: RequestInit, signed = false): Promise<T> {
         if (!this.token) {
             throw Error('Not logged in');
         }
@@ -429,8 +443,26 @@ export class ListenBrainzApi {
 
         const response = await fetch(this.proxy ? getProxyUrl('api', url) : url, init);
 
-        if (!response.ok) {
-            throw response;
+        if (!response.ok || response.status === 204) {
+            let err: any;
+            try {
+                const data = await response.json();
+                if (data?.error) {
+                    err = Error(data.error);
+                    err.status = response.status;
+                }
+            } catch {
+                // ignore
+            }
+            if (!err && response.status === 204) {
+                throw Error('No content');
+            }
+            err = err || response;
+            throw err;
+        }
+        const data = await response.json();
+        if (data?.error) {
+            throw Error(data.error);
         }
 
         const headers = response.headers;
@@ -449,7 +481,7 @@ export class ListenBrainzApi {
             });
         }
 
-        return response;
+        return data;
     }
 
     private getScrobbleParams(item: MediaItem): ListenBrainz.ListenMetadata {

@@ -15,7 +15,7 @@ import {
     getNoScrobbleReason,
     getNoScrobbleReasonText,
     setNoScrobbleRadio,
-} from 'services/scrobbleSettings';
+} from 'services/scrobble/scrobbleSettings';
 import Button from 'components/Button';
 import {showScrobbleAsDialog} from './ScrobbleAsDialog';
 import './ScrobblingOptions.scss';

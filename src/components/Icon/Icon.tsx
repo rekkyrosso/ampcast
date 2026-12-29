@@ -1086,24 +1086,21 @@ export default function Icon({name, className = ''}: IconProps) {
 
         case 'koito':
             return (
-                <svg className={className} viewBox="0 0 96 96">
+                <svg className={className} viewBox="0 0 96 96" transform="scale(1.125)">
                     <path
-                        fill="#ff826d"
+                        className="icon-koito-main"
                         fillOpacity=".333"
                         d="m79 3 1-1zm0 0-1 1zM42 15l-4 1zm-4 63 1 1zm1 1 1 1zm1 1 1 1zm1 1 1 1z"
                     />
                     <path
-                        fill="#ff826d"
+                        className="icon-koito-main"
                         d="m78 4-1 1zm-1 1-1 1zm-1 1c-2.82 4.7-8.91 8.47-14 10v1c16.12 8.12 19.54 16.68 20 35h-1c-1.36-2.69-1.59-4.74-4-6-.21 10.47-.44 17.94-5 27l-2-1c-.56 8.04-6.02 19.63-14 22 1.13-5 .52-9.94-1-15-4.38-5.4-10.23-12-16.5-15.31l-.17-.9.27.61.98-.02c.74 8.89 4.98 13.89 6.91 22.32l-4.2-2.42L42 82l-4-4-8-11c-3.43-7.99-6.55-15.04-6.85-23.98l.02-1.82-1-2.04 1.28-11.2L24 27c1.77-8.22 5.46-10.41 14-11l4-1c17.79-.58 19.57-4.06 34-9M46.6 84.4l-.2 2.2z"
                     />
                     <path
-                        fill="#a95142"
+                        className="icon-koito-shadow"
                         fillRule="evenodd"
                         d="m24 27-1 12 .85.5L24 43c.43 8.92 3.51 15.73 6 24l3 14c-13.12-8.5-13.11-42.46-9-54m15 36c6.21 3.13 12.46 10.1 16 16-5.44 3.75-8.54 10.02-15 13l2-10 4 3c-2.25-7.48-6.53-12.69-7-21l-.85-.5zm-6 18 1 1zm13 4 1 1z"
                     />
-                    <path fill="#ea7662" d="m23 39 1 2-.5.85L23 41z" />
-                    <path fill="#d06856" d="M39 63v1h-1v-2z" />
-                    <path fill="#c15f4e" d="M23 41h1v2z" />
                 </svg>
             );
 
@@ -1158,8 +1155,6 @@ export default function Icon({name, className = ''}: IconProps) {
                         cy="250"
                         r="157"
                         strokeWidth="12"
-                        // stroke="#280127"
-                        // fill="#ddc229"
                     />
                     <circle
                         className="icon-maloja-inner"
@@ -1167,7 +1162,6 @@ export default function Icon({name, className = ''}: IconProps) {
                         cy="250"
                         r="81"
                         strokeWidth="12"
-                        // stroke="#280127"
                     />
                 </svg>
             );

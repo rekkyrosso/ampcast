@@ -15,11 +15,11 @@ export default function MalojaScrobblesBrowser({
     service: maloja,
     source: scrobbles,
 }: MalojaScrobblesBrowserProps) {
-    const createHistoryPager = useCallback((from?: number, to?: number) => {
-        return new MalojaHistoryPager(from ? {from} : {to: to!});
+    const createHistoryPager = useCallback((from?: number) => {
+        return new MalojaHistoryPager({from});
     }, []);
 
-    const {pager, total} = useScrobblesPager(createHistoryPager, undefined, 20_000);
+    const {pager, total} = useScrobblesPager(createHistoryPager);
 
     return (
         <ScrobblesBrowser

@@ -11,8 +11,8 @@
 * Supports Plex, Jellyfin, Emby, iBroadcast, Navidrome and Subsonic (and variants)
 * Additional support for Apple Music, Spotify, SoundCloud, Bandcamp and YouTube
 * Built-in visualizers: Milkdrop (Butterchurn) and others
-* Scrobbling for last.fm and ListenBrainz
-* Playback from last.fm/ListenBrainz (via search of logged in services)
+* Scrobbling for last.fm, ListenBrainz, Koito and Maloja
+* Playback from last.fm/ListenBrainz/etc (via search of logged in services)
 * ReplayGain / Lyrics
 * Internet radio
 

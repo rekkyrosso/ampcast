@@ -2,7 +2,7 @@ import React, {useEffect, useReducer, useState} from 'react';
 import Listen from 'types/Listen';
 import MediaService from 'types/MediaService';
 import MediaSource, {MediaMultiSource} from 'types/MediaSource';
-import {observeScrobbleSettingsChange} from 'services/scrobbleSettings';
+import {observeScrobbleSettingsChange} from 'services/scrobble/scrobbleSettings';
 import PageHeader from 'components/MediaBrowser/PageHeader';
 import PagedItems from 'components/MediaBrowser/PagedItems';
 import MediaSourceSelector from 'components/MediaBrowser/MediaSourceSelector';

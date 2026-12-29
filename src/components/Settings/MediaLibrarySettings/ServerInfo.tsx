@@ -13,21 +13,30 @@ export default function ServerInfo({service}: ServerInfoProps) {
     const isLoggedIn = useIsLoggedIn(service);
     const info = useServerInfo(service);
 
-    return service.getServerInfo ? (
+    return (
         <fieldset className="server-info">
             <legend>Server Info</legend>
             {isLoggedIn ? (
                 <div className="table-layout">
-                    {Object.keys(info).map((key, index) => (
-                        <p key={key}>
-                            <label htmlFor={`${id}-${index}`}>{key}:</label>
-                            <input type="text" id={`${id}-${index}`} value={info[key]} readOnly />
-                        </p>
-                    ))}
+                    {info ? (
+                        Object.keys(info).map((key, index) => (
+                            <p key={key}>
+                                <label htmlFor={`${id}-${index}`}>{key}:</label>
+                                <input
+                                    type="text"
+                                    id={`${id}-${index}`}
+                                    value={info[key]}
+                                    readOnly
+                                />
+                            </p>
+                        ))
+                    ) : (
+                        <p>No information available</p>
+                    )}
                 </div>
             ) : (
                 <p>Not connected</p>
             )}
         </fieldset>
-    ) : null;
+    );
 }

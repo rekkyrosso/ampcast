@@ -9,7 +9,7 @@ import malojaSettings from './malojaSettings';
 const logger = new Logger('malojaApi');
 
 export class MalojaApi {
-    private listenbrainzApi: ListenBrainzApi | undefined;
+    #listenbrainzApi: ListenBrainzApi | undefined;
 
     get host(): string {
         return malojaSettings.host;
@@ -77,9 +77,13 @@ export class MalojaApi {
         albumtitle: string | undefined
     ): Promise<Maloja.AlbumInfo | undefined> {
         try {
-            return albumartist && albumtitle
-                ? this.get('albuminfo', {albumtitle, albumartist})
-                : undefined;
+            if (albumartist && albumtitle) {
+                const albumInfo = await this.get<Maloja.AlbumInfo>('albuminfo', {
+                    albumtitle,
+                    albumartist,
+                });
+                return albumInfo;
+            }
         } catch (err: any) {
             if (err?.status !== 404) {
                 logger.error(err);
@@ -103,7 +107,7 @@ export class MalojaApi {
     }
 
     async getServerInfo(): Promise<Record<string, string>> {
-        const {host} = malojaSettings;
+        const host = malojaSettings.host;
         if (!host) {
             throw Error('Host not provided');
         }
@@ -145,29 +149,17 @@ export class MalojaApi {
     async scrobble(listens: readonly Listen[]): Promise<void> {
         // Use the ListenBrainz API because it can handle multiple scrobbles.
         // If the Maloja API can handle multiple scrobbles then it is not documented.
-        const {host, apiKey} = malojaSettings;
-        if (!apiKey) {
+        if (!malojaSettings.apiKey) {
             throw Error('No API key');
-        }
-        if (!host) {
-            throw Error('Host not provided');
-        }
-        const listenbrainzApiHost = `${host}/apis/listenbrainz/1`;
-        if (this.listenbrainzApi?.host !== listenbrainzApiHost) {
-            this.listenbrainzApi = new ListenBrainzApi(
-                listenbrainzApiHost,
-                malojaSettings,
-                true,
-                'maloja'
-            );
         }
         return this.listenbrainzApi.scrobble(listens);
     }
 
-    async test(host: string, apiKey: string): Promise<void> {
+    async validateApiKey(apiKey: string): Promise<void> {
         if (!apiKey) {
             throw Error('No API key');
         }
+        const host = this.host;
         if (!host) {
             throw Error('Host not provided');
         }
@@ -188,37 +180,18 @@ export class MalojaApi {
         }
     }
 
-    async post<T>(path: string, params: any): Promise<T> {
-        const {apiKey} = malojaSettings;
-        if (!apiKey) {
-            throw Error('No API key');
+    private get listenbrainzApi(): ListenBrainzApi {
+        const listenbrainzApiHost = `${this.host}/apis/listenbrainz/1`;
+        if (this.#listenbrainzApi?.host !== listenbrainzApiHost) {
+            this.#listenbrainzApi = new ListenBrainzApi(
+                listenbrainzApiHost,
+                malojaSettings,
+                'maloja',
+                true
+            );
         }
-        const headers = {'Content-Type': 'application/json'};
-        const body = JSON.stringify({...params, key: apiKey});
-        return this.fetch<T>(path, {method: 'POST', headers, body});
+        return this.#listenbrainzApi;
     }
-
-    // private getScrobbleParams(listen: Listen): Maloja.ScrobbleParams {
-    //     const params: Maloja.ScrobbleParams = {} as unknown as Maloja.ScrobbleParams;
-    //     if (listen.scrobbleAs) {
-    //         const {title, artist, album} = getScrobbleAs(listen);
-    //         params.title = title;
-    //         params.artist = artist;
-    //         if (album) {
-    //             params.album = album;
-    //         }
-    //     } else {
-    //         params.title = listen.title;
-    //         params.artists = listen.artists || ['']; // Mmm.
-    //         if (listen.album) {
-    //             params.album = listen.album;
-    //             params.albumartists = listen.albumArtists;
-    //         }
-    //     }
-    //     params.duration = listen.duration;
-    //     params.time = listen.playedAt;
-    //     return params;
-    // }
 
     private async fetch<T>(path: string, init: RequestInit): Promise<T> {
         const {host, apiKey} = malojaSettings;
