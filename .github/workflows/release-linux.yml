@@ -6,7 +6,7 @@ jobs:
   release:
     name: Build linux binaries
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
 
     env:
       APPLE_MUSIC_DEV_TOKEN: ${{secrets.AM_DEV_TOKEN}}
