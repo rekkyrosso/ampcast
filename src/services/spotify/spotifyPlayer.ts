@@ -26,7 +26,7 @@ import {
 import MediaItem from 'types/MediaItem';
 import Player from 'types/Player';
 import {Logger, exists, loadScript, sleep} from 'utils';
-import observeNearEnd from 'services/mediaPlayback/players/observeNearEnd';
+import observeNearEnd from 'services/mediaPlayback/observeNearEnd';
 import {observeAccessToken, refreshToken} from './spotifyAuth';
 
 interface LoadError {

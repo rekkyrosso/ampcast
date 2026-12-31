@@ -6,6 +6,7 @@ import image from './image.frag';
 const audiophileCampfire: ShaderToyData = {
     id: 'NXXSWH',
     name: 'Audiophile campfire at night by ArthurTent',
+    cpuHeavy: true,
     config: {
         Common: common,
         BufferA: {

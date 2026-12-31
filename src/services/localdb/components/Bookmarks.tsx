@@ -50,6 +50,7 @@ export default function Bookmarks({
             <ListView<Bookmark>
                 title="Bookmarks"
                 className="media-list"
+                emptyMessage="You don't have any bookmarks"
                 layout={bookmarksLayout}
                 items={bookmarks}
                 itemKey="bookmarkedAt"

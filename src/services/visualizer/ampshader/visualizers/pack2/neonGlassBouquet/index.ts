@@ -8,6 +8,7 @@ const neonGlassBouquet: ShaderToyData = {
     id: 'NcjcWd',
     name: 'Neon Glass Bouquet by OneHung',
     opaque: true,
+    cpuHeavy: true,
     config: {
         Common: common,
         BufferA: {

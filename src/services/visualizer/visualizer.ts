@@ -440,39 +440,45 @@ observeVisualizerProvider()
     )
     .subscribe(logger);
 
-// Butterchurn transitions.
-combineLatest([observePlaybackState(), observeVisualizerProvider(), observeVisualizerSettings()])
-    .pipe(
-        map(
-            ([state, provider, settings]) =>
-                !state.paused &&
-                state.currentTime > 0 &&
-                (provider === 'butterchurn' || provider === 'random') &&
-                !settings.lockedVisualizer &&
-                settings.butterchurnTransitionDelay > 10 // Otherwise it changes too quickly.
-        ),
-        distinctUntilChanged(),
-        switchMap((canTransition) =>
-            canTransition
-                ? observeCurrentVisualizer().pipe(
-                      withLatestFrom(observeVisualizerSettings()),
-                      map(([visualizer, settings]) =>
-                          visualizer.providerId === 'butterchurn'
-                              ? settings.butterchurnTransitionDelay
-                              : 0
-                      ),
-                      switchMap((delay) => (delay ? timer(delay * 1000) : EMPTY)),
-                      tap(() => nextVisualizer('transition'))
-                  )
-                : EMPTY
+// Ampshader/Butterchurn transitions.
+['ampshader', 'butterchurn'].forEach((providerId) => {
+    const transitionDelay = `${providerId}TransitionDelay` as 'ampshaderTransitionDelay';
+
+    combineLatest([
+        observePlaybackState(),
+        observeVisualizerProvider(),
+        observeVisualizerSettings(),
+    ])
+        .pipe(
+            map(
+                ([state, provider, settings]) =>
+                    !state.paused &&
+                    state.currentTime > 0 &&
+                    (provider === providerId || provider === 'random') &&
+                    !settings.lockedVisualizer &&
+                    settings[transitionDelay] > 10 // Otherwise it changes too quickly.
+            ),
+            distinctUntilChanged(),
+            switchMap((canTransition) =>
+                canTransition
+                    ? observeCurrentVisualizer().pipe(
+                          withLatestFrom(observeVisualizerSettings()),
+                          map(([visualizer, settings]) =>
+                              visualizer.providerId === providerId ? settings[transitionDelay] : 0
+                          ),
+                          switchMap((delay) => (delay ? timer(delay * 1000) : EMPTY)),
+                          tap(() => nextVisualizer('transition'))
+                      )
+                    : EMPTY
+            )
         )
-    )
-    .subscribe(logger);
+        .subscribe(logger);
+});
 
 observeNextVisualizerReason()
     .pipe(
         delay(16), // Allow interstitial static to appear
-        withLatestFrom(observeCurrentVisualizer()),
+        withLatestFrom(currentVisualizer$), // `observeCurrentVisualizer` hides repeated errors.
         tap(([reason, {providerId}]) => {
             if (reason === 'error') {
                 if (errorRecord.providerId === providerId) {

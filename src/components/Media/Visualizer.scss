@@ -18,12 +18,9 @@
         }
     }
 
-    .media:not(:fullscreen) & {
-        &-ampshader,
-        &-butterchurn {
-            .light.frame-light &:not(.opaque) {
-                opacity: 0.67;
-            }
+    .media:not(:fullscreen) &-butterchurn {
+        .light.frame-light &:not(.opaque) {
+            opacity: 0.67;
         }
     }
 

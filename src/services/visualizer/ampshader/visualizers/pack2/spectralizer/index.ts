@@ -9,7 +9,7 @@ const spectralizer: ShaderToyData = {
         Image: {
             code: image,
             iChannel0: 'music',
-            iChannel1: 'texture/blue-noise',
+            // iChannel1: 'texture/blue-noise', // 4MB.
         },
     },
 };

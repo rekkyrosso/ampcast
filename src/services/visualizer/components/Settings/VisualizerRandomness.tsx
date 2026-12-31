@@ -53,9 +53,7 @@ function VisualizerWeightings({
         <div className="weightings table-layout" hidden={hidden}>
             {weightings.map((weighting, index) => (
                 <p
-                    className={`${weighting.disabled ? 'disabled' : ''} ${
-                        weighting.value === 0 ? 'is-zero' : ''
-                    }`}
+                    className={weighting.disabled ? 'disabled' : ''}
                     hidden={weighting.hidden}
                     key={weighting.id}
                 >

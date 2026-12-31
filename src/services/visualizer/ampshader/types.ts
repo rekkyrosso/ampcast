@@ -53,11 +53,15 @@ export type TextureConfig =
 export type TextureName =
     | 'texture/abstract-1'
     | 'texture/abstract-2'
-    | 'texture/blue-noise'
     | 'texture/lichen'
     | 'texture/organic-4'
+    | 'texture/pebbles'
     | 'texture/rgba-noise-medium'
+    | 'texture/rgba-noise-small'
+    | 'texture/rusty-metal'
     | 'cubemap/forest'
+    | 'cubemap/forest-blurred'
+    | 'cubemap/st-peters-basilica-blurred'
     | 'cubemap/uffizi-gallery';
 
 export interface RenderPass {

@@ -8,4 +8,5 @@ export default interface BaseVisualizer {
     readonly externalUrl?: string;
     readonly spotifyExcluded?: boolean;
     readonly opaque?: boolean;
+    readonly cpuHeavy?: boolean;
 }

@@ -1,3 +1,4 @@
+import {Except} from 'type-fest';
 import {AmpShaderVisualizer} from 'types/Visualizer';
 import _20221105_inercia from './20221105_inercia.frag';
 import _25boxes from './25boxes.frag';
@@ -126,7 +127,12 @@ import wavesRemix from './wavesRemix.frag';
 import yearOfTruchets018 from './yearOfTruchets018.frag';
 import zylsAudioViz from './zylsAudioViz.frag';
 
-const presets: AmpShaderVisualizer[] = [
+type ShaderToyDataSimple = Except<AmpShaderVisualizer, 'providerId' | 'config'> & {
+    id: string;
+    shader: string;
+};
+
+const data: ShaderToyDataSimple[] = [
     {
         id: 'sXtSDS',
         name: 'music visual bar pro by beetom',
@@ -156,6 +162,7 @@ const presets: AmpShaderVisualizer[] = [
         id: 'sXG3Wd',
         name: 'Dancefloor by JJCreate',
         shader: dancefloor,
+        cpuHeavy: true,
     },
     {
         id: '7X2XRG',
@@ -761,7 +768,9 @@ const presets: AmpShaderVisualizer[] = [
         externalUrl: 'https://noisehack.com/build-music-visualizer-web-audio-api/',
         shader: creation,
     },
-].map(({id, shader, ...props}) => ({
+];
+
+const presets: AmpShaderVisualizer[] = data.map(({id, shader, ...props}) => ({
     ...props,
     providerId: 'ampshader',
     externalUrl: props.externalUrl || `https://www.shadertoy.com/view/${id}`,

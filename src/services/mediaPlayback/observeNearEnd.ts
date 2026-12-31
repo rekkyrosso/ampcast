@@ -3,7 +3,7 @@ import {combineLatest, distinctUntilChanged, map} from 'rxjs';
 import Player from 'types/Player';
 
 export default function observeNearEnd<T>(
-    player: Player<T>,
+    player: Pick<Player<T>, 'observeDuration' | 'observeCurrentTime'>,
     secondsBeforeEnd: number
 ): Observable<boolean> {
     return combineLatest([player.observeDuration(), player.observeCurrentTime()]).pipe(

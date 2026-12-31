@@ -24,10 +24,6 @@
         }
 
         p {
-            &.is-zero label {
-                color: var(--grey1-color);
-            }
-
             &.disabled {
                 color: var(--grey1-color);
             }

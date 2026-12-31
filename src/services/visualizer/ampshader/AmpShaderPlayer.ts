@@ -1,7 +1,6 @@
 import type {Observable} from 'rxjs';
 import {distinctUntilChanged, map, Subject, tap} from 'rxjs';
 import Color from 'colorjs.io';
-import AudioManager from 'types/AudioManager';
 import {AmpShaderVisualizer} from 'types/Visualizer';
 import {isFullscreenMedia, Logger} from 'utils';
 import theme from 'services/theme';
@@ -19,8 +18,6 @@ import AmpShaderCompiler from './AmpShaderCompiler';
 
 export default class AmpShaderPlayer extends AbstractVisualizerPlayer<AmpShaderVisualizer> {
     private readonly logger?: Logger;
-    private readonly analyser: AnalyserNode | undefined;
-    private readonly source: AudioNode | undefined;
     private readonly canvas = document.createElement('canvas');
     private readonly offscreenCanvas: OffscreenCanvas | HTMLCanvasElement;
     private readonly gl: WebGL2RenderingContext | null = null;
@@ -40,22 +37,19 @@ export default class AmpShaderPlayer extends AbstractVisualizerPlayer<AmpShaderV
     #backgroundColor = '';
     #color = '';
 
-    constructor(audio?: AudioManager, name = '') {
+    constructor(
+        private readonly analyser?: AnalyserNode,
+        name = ''
+    ) {
         super('ampshader');
-
-        if (name === 'visualizer-ampshader') {
-            this.logger = new Logger('AmpShaderPlayer');
-        }
-
-        if (audio) {
-            this.source = audio.source;
-            this.analyser = audio.context.createAnalyser();
-            this.analyser.fftSize = 1024;
-        }
 
         this.canvas.className = `${name} visualizer`;
         this.canvas.hidden = true;
         this.outputGl = this.canvas.getContext('2d')!;
+
+        if (name) {
+            this.logger = new Logger(`AmpShaderPlayer/${name}`);
+        }
 
         if (window.OffscreenCanvas) {
             this.offscreenCanvas = new OffscreenCanvas(300, 150);
@@ -122,12 +116,8 @@ export default class AmpShaderPlayer extends AbstractVisualizerPlayer<AmpShaderV
         if (this.canvas.hidden !== hidden) {
             this.canvas.hidden = hidden;
             if (hidden) {
-                this.logger?.log('disconnect');
                 this.cancelAnimation();
-                this.source?.disconnect(this.analyser!);
             } else {
-                this.logger?.log('connect');
-                this.source?.connect(this.analyser!);
                 if (!this.animationFrameId) {
                     this.render();
                 }
@@ -145,7 +135,11 @@ export default class AmpShaderPlayer extends AbstractVisualizerPlayer<AmpShaderV
 
     load(visualizer: AmpShaderVisualizer): void {
         this.logger?.log('load', visualizer.name);
-        if (visualizer.name !== this.currentVisualizer?.name) {
+        if (visualizer.name === this.currentVisualizer?.name) {
+            if (this.shaderError) {
+                this.error$.next(this.shaderError);
+            }
+        } else {
             this.currentVisualizer = visualizer;
             this.cancelAnimation();
             this.compile(visualizer.config);
@@ -154,7 +148,6 @@ export default class AmpShaderPlayer extends AbstractVisualizerPlayer<AmpShaderV
     }
 
     play(): void {
-        this.logger?.log('play');
         if (!this.animationFrameId) {
             if (this.shaderError) {
                 this.error$.next(this.shaderError);
@@ -165,12 +158,10 @@ export default class AmpShaderPlayer extends AbstractVisualizerPlayer<AmpShaderV
     }
 
     pause(): void {
-        this.logger?.log('pause');
         this.cancelAnimation();
     }
 
     stop(): void {
-        this.logger?.log('stop');
         this.cancelAnimation();
         this.clear();
         this.startTime = 0;
@@ -187,15 +178,25 @@ export default class AmpShaderPlayer extends AbstractVisualizerPlayer<AmpShaderV
         this.offscreenCanvas.height = height;
         const gl = this.gl;
         if (gl) {
-            this.buffers.forEach((buffer) => {
-                if (!buffer.isCubemap) {
+            gl.viewport(0, 0, width, height);
+            const buffers = this.buffers.filter((buffer) => !buffer.isCubemap);
+            if (this.animationFrameId) {
+                // Resize, then render (flips the active texture) and then resize again.
+                // It needs to be in that order.
+                buffers.forEach((buffer) => {
+                    this.resizeTexture(buffer.flip ? buffer.textureB! : buffer.textureA!);
+                });
+                // Render so that the screen updates immediately when dragging the resize handle.
+                this.renderFrame();
+                buffers.forEach((buffer) => {
+                    this.resizeTexture(buffer.flip ? buffer.textureB! : buffer.textureA!);
+                });
+            } else {
+                // Resize the buffer textures.
+                buffers.forEach((buffer) => {
                     this.resizeTexture(buffer.textureA!);
                     this.resizeTexture(buffer.textureB!);
-                }
-            });
-            gl.viewport(0, 0, width, height);
-            if (this.animationFrameId) {
-                this.renderFrame();
+                });
             }
         }
     }

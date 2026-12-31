@@ -41,6 +41,22 @@ const visualizerSettings: VisualizerSettings = {
         storage.setBoolean('useAmbientVideoSource', enabled);
     },
 
+    get ampshaderTransitionDelay(): number {
+        return storage.getNumber('ampshaderTransitionDelay', 90);
+    },
+
+    set ampshaderTransitionDelay(delay: number) {
+        storage.setNumber('ampshaderTransitionDelay', delay);
+    },
+
+    get ampshaderTransitionDuration(): number {
+        return storage.getNumber('ampshaderTransitionDuration', 5.5);
+    },
+
+    set ampshaderTransitionDuration(duration: number) {
+        storage.setNumber('ampshaderTransitionDuration', duration);
+    },
+
     get ampshaderTransparency(): boolean {
         return storage.getBoolean('ampshaderTransparency', true);
     },
@@ -50,7 +66,7 @@ const visualizerSettings: VisualizerSettings = {
     },
 
     get butterchurnTransitionDelay(): number {
-        return storage.getNumber('butterchurnTransitionDelay', 120);
+        return storage.getNumber('butterchurnTransitionDelay', 90);
     },
 
     set butterchurnTransitionDelay(delay: number) {
@@ -164,6 +180,14 @@ const visualizerSettings: VisualizerSettings = {
 
     set spotifyAnalyserEnabled(_: boolean) {
         // Not writable.
+    },
+
+    get trackInfoInterval(): number {
+        return storage.getNumber('trackInfoInterval', 60);
+    },
+
+    set trackInfoInterval(interval: number) {
+        storage.setNumber('trackInfoInterval', interval);
     },
 };
 

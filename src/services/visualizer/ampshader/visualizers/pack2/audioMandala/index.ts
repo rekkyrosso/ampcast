@@ -8,6 +8,7 @@ import image from './image.frag';
 const audioMandala: ShaderToyData = {
     id: '7cXyD2',
     name: 'Audio Mandala by OneHung',
+    cpuHeavy: true,
     config: {
         Common: common,
         BufferA: {

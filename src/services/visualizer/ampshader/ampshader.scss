@@ -1,0 +1,37 @@
+.visualizer-ampshader {
+    --transition-duration: 5.5s;
+
+    .wrapper-1,
+    .wrapper-2 {
+        position: absolute;
+        inset: 0;
+        transition: opacity var(--transition-duration) linear 1s;
+    }
+
+    .player-1,
+    .player-2 {
+        .light.frame-light .media:not(:fullscreen) &:not(.opaque) {
+            opacity: 0.67;
+        }
+    }
+
+    &.player-1 {
+        .wrapper-1 {
+            opacity: 1;
+        }
+
+        .wrapper-2 {
+            opacity: 0;
+        }
+    }
+
+    &.player-2 {
+        .wrapper-1 {
+            opacity: 0;
+        }
+
+        .wrapper-2 {
+            opacity: 1;
+        }
+    }
+}

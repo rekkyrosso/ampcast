@@ -6,6 +6,7 @@ import image from './image.frag';
 const breakthroughChrysanthemum: ShaderToyData = {
     id: 's3ySzz',
     name: 'Breakthrough Chrysanthemum by OneHung',
+    cpuHeavy: true,
     config: {
         Common: common,
         BufferA: {

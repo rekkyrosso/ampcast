@@ -1,8 +1,9 @@
 import VisualizerProvider from 'types/VisualizerProvider';
 import {AmpShaderVisualizer} from 'types/Visualizer';
-import AmpShaderPlayer from './AmpShaderPlayer';
+import AmpShaderController from './AmpShaderController';
 import {getVisualizers, observeVisualizers} from './visualizers';
 import AmpshaderSettings from './components/AmpshaderSettings';
+import './ampshader.scss';
 
 const ampshader: VisualizerProvider<AmpShaderVisualizer> = {
     id: 'ampshader',
@@ -16,7 +17,7 @@ const ampshader: VisualizerProvider<AmpShaderVisualizer> = {
     observeVisualizers,
     createPlayer(audio) {
         if (!this.player) {
-            (this as any).player = new AmpShaderPlayer(audio, 'visualizer-ampshader');
+            (this as any).player = new AmpShaderController(audio);
         }
         return this.player!;
     },

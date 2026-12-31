@@ -27,11 +27,15 @@ const renderPassNames: RenderPassName[] = [...bufferNames, 'Image'];
 const imageTypes: Record<TextureName, 'jpg' | 'png' | 'gif'> = {
     'texture/abstract-1': 'jpg',
     'texture/abstract-2': 'jpg',
-    'texture/blue-noise': 'png',
     'texture/lichen': 'jpg',
     'texture/organic-4': 'jpg',
+    'texture/pebbles': 'png',
     'texture/rgba-noise-medium': 'png',
+    'texture/rgba-noise-small': 'png',
+    'texture/rusty-metal': 'jpg',
     'cubemap/forest': 'png',
+    'cubemap/forest-blurred': 'png',
+    'cubemap/st-peters-basilica-blurred': 'png',
     'cubemap/uffizi-gallery': 'jpg',
 };
 

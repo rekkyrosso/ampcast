@@ -15,7 +15,10 @@ export function observeVisualizers(): Observable<readonly AmpShaderVisualizer[]>
 
 async function loadVisualizers(): Promise<void> {
     const presets = await Promise.all([loadPack1(), loadPack2()]);
-    visualizers$.next(shuffle(presets.flat()));
+    const canParallelCompile = hasParallelCompiler();
+    visualizers$.next(
+        shuffle(presets.flat().filter((preset) => canParallelCompile || !preset.cpuHeavy))
+    );
 }
 
 async function loadPack1(): Promise<readonly AmpShaderVisualizer[]> {
@@ -34,6 +37,17 @@ async function loadPack2(): Promise<readonly AmpShaderVisualizer[]> {
         './pack2'
     );
     return pack2;
+}
+
+function hasParallelCompiler(): boolean {
+    try {
+        const canvas = document.createElement('canvas');
+        const gl = canvas.getContext('webgl2');
+        const parallelCompiler = gl?.getExtension('KHR_parallel_shader_compile');
+        return !!parallelCompiler;
+    } catch {
+        return false;
+    }
 }
 
 loadVisualizers();

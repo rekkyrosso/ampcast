@@ -10,6 +10,8 @@ export default interface VisualizerSettings {
     ambientVideoBeats: boolean;
     ambientVideoSource: string;
     useAmbientVideoSource: boolean;
+    ampshaderTransitionDelay: number;
+    ampshaderTransitionDuration: number;
     ampshaderTransparency: boolean;
     butterchurnTransitionDelay: number;
     butterchurnTransitionDuration: number;
@@ -21,4 +23,5 @@ export default interface VisualizerSettings {
     lockedVisualizer: Pick<Visualizer, 'providerId' | 'name'> | null;
     randomness: Randomness;
     spotifyAnalyserEnabled: boolean;
+    trackInfoInterval: number;
 }

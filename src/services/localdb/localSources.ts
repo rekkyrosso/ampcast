@@ -155,6 +155,7 @@ export const localPlaylists: MediaSource<MediaPlaylist> = {
     icon: 'playlist',
     itemType: ItemType.Playlist,
     primaryItems: {
+        emptyMessage: "You haven't created any playlists",
         layout: localPlaylistLayout,
         sort: localPlaylistsSort,
     },

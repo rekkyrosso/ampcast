@@ -29,8 +29,8 @@ import Pager from 'types/Pager';
 import Player from 'types/Player';
 import PlaylistItem from 'types/PlaylistItem';
 import {Logger} from 'utils';
-import observeNearEnd from 'services/mediaPlayback/players/observeNearEnd';
 import {getServiceFromSrc} from 'services/mediaServices';
+import observeNearEnd from '../observeNearEnd';
 import OmniPlayer from './OmniPlayer';
 
 const logger = new Logger('radioPlayer');

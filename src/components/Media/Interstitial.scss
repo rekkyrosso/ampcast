@@ -125,7 +125,7 @@
         visibility: hidden;
     }
 
-    .media:not(.paused, .is-showing-cover-art, .idle):hover &.hide .currently-playing {
+    .media:not(.paused, .is-showing-cover-art):is(:hover, .show-track-info) &.hide .currently-playing {
         opacity: 1;
         transition: opacity 400ms linear;
     }

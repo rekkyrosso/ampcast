@@ -8,6 +8,10 @@
         margin-left: 1em;
     }
 
+    &-general .table-layout select {
+        width: auto;
+    }
+
     .ambient-video-settings {
         input[type="url"] {
             width: 100%;
